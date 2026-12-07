@@ -49,7 +49,7 @@ def main() -> None:
         created = warehouse.create_views(con)
         print(f"[views] {created} → {config.WAREHOUSE_PATH}")
         for name in created:
-            n = con.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0]
+            n = con.execute(f"SELECT COUNT(*) FROM {name}").fetchall()[0][0]
             print(f"   {name:16s} {n:>12,}")
 
     con.close()

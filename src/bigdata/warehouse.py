@@ -24,6 +24,15 @@ LAKE_VIEWS = [
     ("villages", "villages/*.parquet", False),
     ("flood_potential", "flood_potential/*.parquet", False),
     ("debris_area", "debris_area/*.parquet", False),
+    # M3 空間整合產物
+    ("village_points", "village_points/*.parquet", False),
+    ("village_static", "village_static/*.parquet", False),
+    ("townships", "townships/*.parquet", False),
+    ("disaster_cases_town", "disaster_cases_town/*.parquet", False),
+    ("flood_points_village", "flood_points_village/*.parquet", False),
+    ("village_flood_year", "village_flood_year/*.parquet", False),
+    ("idw_candidates", "idw_candidates/*.parquet", False),
+    ("village_rain_hourly", "village_rain_hourly/**/*.parquet", True),
 ]
 
 
@@ -33,7 +42,8 @@ def _configure(con: duckdb.DuckDBPyConnection) -> None:
     temp_dir = config.DATA_DIR / "duckdb_tmp"
     temp_dir.mkdir(parents=True, exist_ok=True)
     con.execute(f"SET temp_directory = '{temp_dir.as_posix()}'")
-    con.execute("SET memory_limit = '6GB'")
+    con.execute("SET memory_limit = '16GB'")
+    con.execute("SET preserve_insertion_order = false")
 
 
 def create_views(

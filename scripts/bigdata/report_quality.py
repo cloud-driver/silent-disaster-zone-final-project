@@ -83,7 +83,7 @@ def main() -> None:
         inventory.append(
             {
                 "表": name,
-                "列數": int(con.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0]),
+                "列數": int(con.execute(f"SELECT COUNT(*) FROM {name}").fetchall()[0][0]),
                 "Parquet 大小 (MB)": round(folder_size_mb(folder), 2),
             }
         )

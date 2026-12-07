@@ -134,7 +134,7 @@ def build_rainfall_lake(
         TO '{lake_dir.as_posix()}'
         (FORMAT parquet, COMPRESSION zstd, PARTITION_BY (year, month), OVERWRITE_OR_IGNORE true)
         """
-    )
+    ).fetchall()
     return summarize_rainfall_lake(con, lake_dir)
 
 
@@ -151,6 +151,6 @@ def summarize_rainfall_lake(con: duckdb.DuckDBPyConnection, lake_dir: Path) -> d
             SUM(CASE WHEN is_suspicious THEN 1 ELSE 0 END) AS n_suspicious
         FROM read_parquet('{lake_dir.as_posix()}/**/*.parquet', hive_partitioning = true)
         """
-    ).fetchone()
+    ).fetchall()[0]
     keys = ["n_rows", "n_stations", "first_obs", "last_obs", "n_null_precip", "n_accumulated", "n_suspicious"]
     return dict(zip(keys, rows))

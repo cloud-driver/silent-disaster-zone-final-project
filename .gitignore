@@ -55,3 +55,4 @@ data/lake/
 
 # DuckDB spill files
 data/duckdb_tmp/
+data/benchmark/

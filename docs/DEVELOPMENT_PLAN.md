@@ -114,14 +114,15 @@ silent-disaster-zone-final-project/
 
 ### M3 空間對應（DuckDB spatial）⏱ 1.5 天
 
-- [ ] **M3-1** ★ 村里代表點：每個村里的 centroid（或 point-on-surface，避免不規則多邊形的中心落在界外）。
-- [ ] **M3-2** ★ 雨量 IDW 內插：每個村里取最近 k 個（預設 k=5）**當下有資料**的測站，權重 `1/d^p`（p=2），搜尋半徑上限 30 km。
+- [x] **M3-1** ★ 村里代表點：每個村里的 centroid（或 point-on-surface，避免不規則多邊形的中心落在界外）。
+- [x] **M3-2** ★ 雨量 IDW 內插：每個村里取最近 k 個（預設 k=5）**當下有資料**的測站，權重 `1/d^p`（p=2），搜尋半徑上限 30 km。
   - 作法：先算一次「村里 × 最近測站」的距離表（7,700 × k），再逐月與雨量表 join 後加權彙總，避免 2 億列 × 全測站的笛卡兒積。
   - 輸出：`village_rain_hourly`（village_id、obs_time、rain_mm、n_stations_used、nearest_station_km）。
   - `nearest_station_km` 同時就是「觀測缺口」特徵，取代比賽版的 `sensor_gap_score`。
-- [ ] **M3-3** ★ 淹水災點點落面：`ST_Contains(village_geom, point)` → 村里 × 年的災點數。
-- [ ] **M3-4** 災情案件 → 鄉鎮：用鄉鎮代碼或名稱對應（處理「臺／台」、改制前後名稱）。
-- [ ] **M3-5** ★ 效能基準 `benchmarks/geojoin_pandas_vs_duckdb.py`：同一個點落面（災點 × 村里），分別用 geopandas `sjoin` 與 DuckDB spatial，記錄時間與記憶體峰值。有時間的話再加上「雨量 × 村里」的 IDW 比較，並列出 1×、10×、100× 資料量的曲線。
+- [x] **M3-3** ★ 淹水災點點落面：`ST_Contains(village_geom, point)` → 村里 × 年的災點數。
+- [x] **M3-4** 災情案件 → 鄉鎮：用鄉鎮代碼或名稱對應（處理「臺／台」、改制前後名稱）。
+- [x] **M3-5** ★ 效能基準 `benchmarks/geojoin_pandas_vs_duckdb.py`：同一個點落面（災點 × 村里），分別用 geopandas `sjoin` 與 DuckDB spatial，記錄時間與記憶體峰值。有時間的話再加上「雨量 × 村里」的 IDW 比較，並列出 1×、10×、100× 資料量的曲線。
+  - 結果與 IDW 統計見 [`docs/spatial.md`](spatial.md)；重建用 `scripts/bigdata/build_spatial.py`。
 
 ### M4 特徵表 ⏱ 1 天
 
