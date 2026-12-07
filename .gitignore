@@ -52,3 +52,6 @@ data/lake/
 *.parquet
 *.duckdb
 *.duckdb.wal
+
+# DuckDB spill files
+data/duckdb_tmp/

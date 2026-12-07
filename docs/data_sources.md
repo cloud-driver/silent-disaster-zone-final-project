@@ -11,6 +11,10 @@ python3 scripts/bigdata/fetch_typhoon_warnings.py    # 颱風警報期間 → ev
 gh release download v0.1.0-mvp -R cloud-driver/silent-disaster-zone-api -p raw_data_minimal.zip -D release_assets
 shasum -a 256 -c release_assets/raw_data_minimal.sha256
 unzip -n release_assets/raw_data_minimal.zip 'data/raw/village_boundary/*' 'data/raw/population/*' 'data/raw/flood_potential/*' 'data/raw/debris_flow/*' -d .
+
+# M2：Parquet 資料湖、DuckDB 倉儲、品質報告（需 .venv）
+.venv/bin/python scripts/bigdata/build_lake.py
+.venv/bin/python scripts/bigdata/report_quality.py
 ```
 
 災情案件與淹水災點直接用 curl 下載（網址見下表），存成
@@ -57,9 +61,12 @@ data.gov.tw 的「雨量資料」（[9177](https://data.gov.tw/dataset/9177)，O
 | 空值 | 59,463 |
 | 負值代碼（2.11%） | `-9.8` ×55,410、`-999.1` ×48,675、`-999.5` ×66,841、`-999.6` ×226,240 |
 
-M2 清理規則（暫定，需對照 CODiS 說明確認）：
-- `-9.8`：微量雨（T，< 0.5 mm）→ 0.0 mm，另記 `is_trace = True`。
-- `-999.x`：儀器故障、資料累計於後、未觀測等 → NULL，原代碼保留在 `qc_code`。
+M2 清理規則（已對照 CODiS 前端 `Common/global.js` 的特殊值表確認，實作在 `src/bigdata/lake/rainfall.py`）：
+- `-9.8`＝雨跡 T → 0.0 mm（`qc_code = trace`）。
+- `-9.5`、尾數 1／5／9 的 `-999.x`＝故障 X → NULL（`fault`）。
+- 尾數 6 的 `-999.6`＝累積於後 & → NULL（`accum_later`）；下一筆有效值標 `is_accumulated`、`accum_hours`。
+- 尾數 7＝不明 / → NULL（`unknown`）。
+- **時間**：CODiS 把每天第 24 小時記成 `23:59`（不是隔天 `00:00`），轉 Parquet 時統一成整點。
 - 2024-10 有站在山陀兒期間缺資料，可能正是颱風造成的停電或斷訊。這也是一種「觀測缺口」，M3 計算 `n_stations_used` 時會反映出來。
 
 ### E 災情案件

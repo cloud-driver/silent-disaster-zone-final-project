@@ -57,7 +57,7 @@ silent-disaster-zone-final-project/
 ├── data/                       # 全部 gitignore
 │   ├── raw/{rainfall,disaster_cases,flood_points,typhoon_tracks}/
 │   ├── lake/                   # Parquet 資料湖
-│   │   ├── rainfall_hourly/year=YYYY/month=MM/*.parquet
+│   │   ├── rainfall_hourly/year=YYYY/month=M/*.parquet
 │   │   ├── disaster_cases/year=YYYY/*.parquet
 │   │   └── flood_points/*.parquet
 │   └── warehouse.duckdb
@@ -106,11 +106,11 @@ silent-disaster-zone-final-project/
 
 ### M2 Parquet 資料湖 ⏱ 1 天
 
-- [ ] **M2-1** ★ `ingest/rainfall_to_parquet.py`：原始檔 → `rainfall_hourly/year=/month=/`，欄位 `station_id, obs_time (UTC+8), precip_mm, qc_flag`。用 pyarrow 串流寫入，不要整批載入記憶體。
-- [ ] **M2-2** ★ 雨量清理：負值、儀器錯誤代碼（如 -998、-999 這類特殊值）改成 NULL；單小時 > 200 mm 標記為可疑。
-- [ ] **M2-3** ★ 災情案件、災點 → Parquet。
-- [ ] **M2-4** `warehouse.duckdb`：建 VIEW 指向 Parquet（`read_parquet(..., hive_partitioning=true)`），並 `INSTALL spatial; LOAD spatial;`。
-- [ ] **M2-5** 資料品質報告（notebook）：每月列數、缺值率、測站數變化。
+- [x] **M2-1** ★ `src/bigdata/lake/rainfall.py`（DuckDB COPY … PARTITION_BY）：原始檔 → `rainfall_hourly/year=/month=/`，欄位 `station_id, obs_time (UTC+8), precip_mm, qc_flag`。用 pyarrow 串流寫入，不要整批載入記憶體。
+- [x] **M2-2** ★ 雨量清理：負值、儀器錯誤代碼（如 -998、-999 這類特殊值）改成 NULL；單小時 > 200 mm 標記為可疑。
+- [x] **M2-3** ★ 災情案件、災點 → Parquet。
+- [x] **M2-4** `warehouse.duckdb`：建 VIEW 指向 Parquet（`read_parquet(..., hive_partitioning=true)`），並 `INSTALL spatial; LOAD spatial;`。
+- [x] **M2-5** 資料品質報告（改用可重跑的腳本 `scripts/bigdata/report_quality.py` → `docs/data_quality.md`）：每月列數、缺值率、測站數變化、颱風期間缺口、縣市測站密度。
 
 ### M3 空間對應（DuckDB spatial）⏱ 1.5 天
 

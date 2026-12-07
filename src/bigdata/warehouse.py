@@ -1,0 +1,65 @@
+"""M2-4：DuckDB 倉儲。資料本體留在 Parquet 資料湖，warehouse.duckdb 只放 VIEW。
+
+用法：
+    from src.bigdata.warehouse import connect
+    con = connect()
+    con.sql("SELECT COUNT(*) FROM rainfall_hourly").show()
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import duckdb
+
+from src.bigdata import config
+
+# (view 名稱, 相對 lake 的路徑樣式, 是否有 hive 分區)
+LAKE_VIEWS = [
+    ("rainfall_hourly", "rainfall_hourly/**/*.parquet", True),
+    ("disaster_cases", "disaster_cases/**/*.parquet", True),
+    ("flood_points", "flood_points/*.parquet", False),
+    ("events", "events/*.parquet", False),
+    ("stations", "stations/*.parquet", False),
+    ("villages", "villages/*.parquet", False),
+    ("flood_potential", "flood_potential/*.parquet", False),
+    ("debris_area", "debris_area/*.parquet", False),
+]
+
+
+def _configure(con: duckdb.DuckDBPyConnection) -> None:
+    con.execute("INSTALL spatial")
+    con.execute("LOAD spatial")
+    temp_dir = config.DATA_DIR / "duckdb_tmp"
+    temp_dir.mkdir(parents=True, exist_ok=True)
+    con.execute(f"SET temp_directory = '{temp_dir.as_posix()}'")
+    con.execute("SET memory_limit = '6GB'")
+
+
+def create_views(
+    con: duckdb.DuckDBPyConnection,
+    lake_dir: Path = config.LAKE_DIR,
+) -> list[str]:
+    created = []
+    for name, pattern, hive in LAKE_VIEWS:
+        target = lake_dir / pattern.split("/")[0]
+        if not target.exists():
+            continue
+        con.execute(
+            f"""
+            CREATE OR REPLACE VIEW {name} AS
+            SELECT * FROM read_parquet('{(lake_dir / pattern).as_posix()}',
+                                       hive_partitioning = {str(hive).lower()})
+            """
+        )
+        created.append(name)
+    return created
+
+
+def connect(
+    path: Path = config.WAREHOUSE_PATH,
+    read_only: bool = False,
+) -> duckdb.DuckDBPyConnection:
+    con = duckdb.connect(path.as_posix(), read_only=read_only)
+    _configure(con)
+    return con
