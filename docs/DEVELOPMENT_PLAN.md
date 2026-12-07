@@ -144,13 +144,14 @@ silent-disaster-zone-final-project/
 
 ### M5 預期通報模型（鄉鎮 × 事件，負二項迴歸）⏱ 1 天
 
-- [ ] **M5-1** ★ `models/expected_reports.py`：statsmodels `NegativeBinomial` GLM，
+- [x] **M5-1** ★ `models/expected_reports.py`：statsmodels `NegativeBinomial` GLM，
   `n_reports ~ log(累積雨量) + 最大時雨量 + 潛勢面積比 + log(人口) + 高齡比`，以 log(人口) 或 log(戶數) 當 offset 另跑一版比較。
-- [ ] **M5-2** ★ 過度離散檢定：先跑 Poisson，用 deviance／df 證明需要 NB；報 α 值。
-- [ ] **M5-3** ★ 沉默分數：`silence_z = (實際 − 期望) / sqrt(Var)` 或用 NB 的 CDF 算「實際通報這麼少」的機率 `P(Y ≤ y_obs)`；機率 < 0.1 定義為沉默鄉鎮。
-- [ ] **M5-4** 留一事件驗證：每次拿掉一場颱風訓練，再預測該場，確認係數穩定。
-- [ ] **M5-5** 產出：係數表（含 IRR 與信賴區間）、各事件沉默鄉鎮清單、花蓮縣的沉默鄉鎮地圖。
-- [ ] **M5-6** 用 NB 的沉默分數取代規則公式的 `silence_factor`，做成 `silent_risk_v2`，進入 M6 一起比較。
+- [x] **M5-2** ★ 過度離散檢定：先跑 Poisson，用 deviance／df 證明需要 NB；報 α 值。
+- [x] **M5-3** ★ 沉默分數：`silence_z = (實際 − 期望) / sqrt(Var)` 或用 NB 的 CDF 算「實際通報這麼少」的機率 `P(Y ≤ y_obs)`；機率 < 0.1 定義為沉默鄉鎮。
+- [x] **M5-4** 留一事件驗證：每次拿掉一場颱風訓練，再預測該場，確認係數穩定。
+- [x] **M5-5** 產出：係數表（含 IRR 與信賴區間）、各事件沉默鄉鎮清單、花蓮縣的沉默鄉鎮地圖。
+- [x] **M5-6** 用 NB 的沉默分數取代規則公式的 `silence_factor`，做成 `silent_risk_v2`，進入 M6 一起比較。
+  - 完成。模型改為 **NB1＋事件固定效果**（計畫原始的無固定效果 NB2 判不出任何沉默鄉鎮），理由與結果見 [`docs/expected_reports.md`](expected_reports.md)。
 
 ### M6 災情預測模型（村里 × 年，LightGBM）⏱ 1.5 天
 

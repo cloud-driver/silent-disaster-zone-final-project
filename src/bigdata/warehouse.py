@@ -39,6 +39,10 @@ LAKE_VIEWS = [
     ("township_event", "township_event/*.parquet", False),
     ("village_event_score", "village_event_score/*.parquet", False),
     ("village_year", "village_year/*.parquet", False),
+    # M5／M6 模型輸出
+    ("township_event_scored", "township_event_scored/*.parquet", False),
+    ("village_year_v2", "village_year_v2/*.parquet", False),
+    ("village_year_scored", "village_year_scored/*.parquet", False),
 ]
 
 
