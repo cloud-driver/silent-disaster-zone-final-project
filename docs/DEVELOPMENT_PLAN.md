@@ -179,14 +179,14 @@ silent-disaster-zone-final-project/
 
 ### M8 儀表板與 API 整合 ⏱ 1 天
 
-- [ ] **M8-1** ★ `dashboard/`：花蓮地圖（folium／pydeck 或沿用 `silent_zone_console_local/index.html` 的前端），時間軸滑桿重播：
+- [x] **M8-1** ★ `dashboard/`：花蓮地圖（folium／pydeck 或沿用 `silent_zone_console_local/index.html` 的前端），時間軸滑桿重播：
   - 2024 山陀兒（Krathon，約 9/29–10/4）
   - 2024 康芮（Kong-rey，約 10/29–11/1）
   - 圖層：逐時內插雨量、鄉鎮沉默分數、2024 年災點。
-- [ ] **M8-2** ★ 並排兩欄：規則公式前 20 名 vs 新模型前 20 名，命中災點的村里標色；顯示各自的 Recall@20。
-- [ ] **M8-3** 由 DuckDB 預先輸出成 GeoJSON／Parquet 給前端，不要在前端讀 2 億列。
-- [ ] **M8-4** API 整合：比賽版 FastAPI 新增 `scoring_mode=lgbm_v1`／`silent_v2`，回傳時附上模型版本與驗證指標；規則式仍為預設，AI 使用界線不變。
-- [ ] **M8-5** 儀表板也顯示 M3-5 的 pandas vs DuckDB 執行時間表。
+- [x] **M8-2** ★ 並排兩欄：規則公式前 20 名 vs 新模型前 20 名，命中災點的村里標色；顯示各自的 Recall@20。
+- [x] **M8-3** 由 DuckDB 預先輸出成 GeoJSON／Parquet 給前端，不要在前端讀 2 億列。
+- [x] **M8-4** API 整合：比賽版 FastAPI 新增 `scoring_mode=lgbm_v1`／`silent_v2`，回傳時附上模型版本與驗證指標；規則式仍為預設，AI 使用界線不變。
+- [x] **M8-5** 儀表板也顯示 M3-5 的 pandas vs DuckDB 執行時間表。
 
 ### M9 測試與可重現性 ⏱ 0.5 天（分散在各階段）
 

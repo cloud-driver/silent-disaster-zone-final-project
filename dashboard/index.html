@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沉默災區重播：花蓮 2024</title>
+<style>
+  :root {
+    --surface: #ffffff; --plane: #f9f9f9; --ink: #191919; --ink-2: #666666; --grid: #e7e7e7; --base: #c2c2c2;
+    --blue: #257de0; --orange: #f47230; --aqua: #00b894; --hit-bg: #e6f1fd;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: var(--plane); color: var(--ink); }
+  header { padding: 18px 24px 8px; }
+  h1 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+  .sub { color: var(--ink-2); font-size: 13px; margin: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 10px 24px; position: sticky; top: 0; background: var(--plane); z-index: 5; border-bottom: 1px solid var(--grid); }
+  .seg { display: inline-flex; border: 1px solid var(--base); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; background: var(--surface); padding: 6px 12px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--base); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .ctl-label { font-size: 12px; color: var(--ink-2); margin-right: 4px; }
+  .time { display: flex; align-items: center; gap: 8px; flex: 1 1 320px; min-width: 280px; }
+  .time input { flex: 1; accent-color: var(--blue); }
+  .time output { font-variant-numeric: tabular-nums; font-size: 13px; min-width: 92px; }
+  .play { border: 1px solid var(--base); background: var(--surface); border-radius: 6px; width: 34px; height: 30px; cursor: pointer; font-size: 13px; }
+  main { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(520px, 1.25fr); gap: 16px; padding: 16px 24px; }
+  .card { background: var(--surface); border: 1px solid var(--grid); border-radius: 8px; padding: 14px 16px; }
+  .card h2 { font-size: 14px; margin: 0 0 2px; font-weight: 600; }
+  .card .note { font-size: 12px; color: var(--ink-2); margin: 0 0 10px; }
+  #map svg { width: 100%; height: auto; display: block; max-height: 78vh; }
+  .village { stroke: #ffffff; stroke-width: 0.6; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .village.focus { stroke: var(--ink); stroke-width: 2.2; }
+  .town { fill: none; stroke: #ffffff; stroke-width: 1.6; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .town.silent { stroke: var(--orange); stroke-width: 3; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--ink-2); margin-top: 8px; align-items: center; }
+  .ramp { display: inline-flex; align-items: center; gap: 0; }
+  .ramp span { display: inline-block; width: 26px; height: 10px; }
+  .ramp-labels { display: flex; font-size: 10px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .ramp-labels span { width: 26px; text-align: left; }
+  .key { display: inline-flex; align-items: center; gap: 5px; }
+  .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .list-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--grid); padding-bottom: 6px; margin-bottom: 4px; }
+  .list-head .metric { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .list-head .metric small { font-size: 11px; color: var(--ink-2); font-weight: 400; margin-left: 4px; }
+  ol.top { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
+  ol.top li { display: grid; grid-template-columns: 22px 1fr auto 18px; gap: 6px; align-items: center; padding: 3px 4px; border-radius: 4px; cursor: default; }
+  ol.top li:hover, ol.top li.focus { background: #f1f1f1; }
+  ol.top li.hit { background: var(--hit-bg); }
+  ol.top li.hit:hover, ol.top li.hit.focus { background: #d4e6fb; }
+  ol.top .rank { color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: right; }
+  ol.top .score { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 11.5px; }
+  ol.top .mark { font-weight: 700; color: var(--blue); text-align: center; }
+  select { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--base); border-radius: 6px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--ink-2); font-weight: 500; }
+  tr.silent td:first-child::after { content: "　沉默"; color: var(--orange); font-weight: 600; font-size: 11px; }
+  .below { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; padding: 0 24px 24px; }
+  #tip { position: fixed; pointer-events: none; background: var(--surface); border: 1px solid var(--base); border-radius: 6px; padding: 8px 10px; font-size: 12px; line-height: 1.55; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: none; z-index: 10; min-width: 180px; }
+  #tip b { font-size: 13px; }
+  #tip .row { display: flex; justify-content: space-between; gap: 14px; }
+  #tip .row span:last-child { font-variant-numeric: tabular-nums; }
+  footer { padding: 0 24px 24px; font-size: 11.5px; color: var(--ink-2); }
+  @media (max-width: 1100px) { main, .below { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>沉默災區重播：花蓮 2024</h1>
+  <p class="sub">逐時 IDW 內插雨量、NB 模型判定的沉默鄉鎮、2024 年淹水災點；右側比較規則公式與新模型的前 20 名。</p>
+</header>
+
+<div class="controls" role="toolbar" aria-label="儀表板控制">
+  <div><span class="ctl-label">颱風</span><span class="seg" id="event-seg"></span></div>
+  <div><span class="ctl-label">雨量</span><span class="seg" id="rain-seg">
+    <button data-v="hour" aria-pressed="true">時雨量</button><button data-v="cum" aria-pressed="false">事件累積</button></span></div>
+  <div><span class="ctl-label">災點標籤</span><span class="seg" id="label-seg">
+    <button data-v="indep" aria-pressed="true">非 EMIC</button><button data-v="all" aria-pressed="false">全部</button></span></div>
+  <div class="time">
+    <button class="play" id="play" aria-label="播放">▶</button>
+    <input type="range" id="slider" min="0" max="0" value="0" aria-label="時間">
+    <output id="time-out"></output>
+  </div>
+</div>
+
+<main>
+  <section class="card" id="map-card">
+    <h2 id="map-title"></h2>
+    <p class="note" id="map-note"></p>
+    <div id="map"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <section class="card">
+    <h2>前 20 名比較：命中 2024 年淹水災點的村里以藍底 ✓ 標示</h2>
+    <p class="note">Recall@20 ＝ 前 20 名抓到花蓮當年有災點村里的比例。災點只有年份，不代表是這場颱風造成。</p>
+    <div class="lists">
+      <div>
+        <div class="list-head"><div><b>規則公式（比賽版）</b><br><span class="note" id="left-note"></span></div><div class="metric" id="left-metric"></div></div>
+        <ol class="top" id="left-list"></ol>
+      </div>
+      <div>
+        <div class="list-head"><div><select id="right-select" aria-label="右欄方法">
+          <option value="lgbm">LightGBM（2024 年度）</option>
+          <option value="v2">silent_risk_v2（本場颱風）</option>
+        </select><br><span class="note" id="right-note"></span></div><div class="metric" id="right-metric"></div></div>
+        <ol class="top" id="right-list"></ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="below">
+  <section class="card">
+    <h2>本場颱風：花蓮各鄉鎮實際與預期通報</h2>
+    <p class="note">NB1＋事件固定效果；P ＝ P(Y ≤ 實際)，&lt; 0.1 為沉默鄉鎮。</p>
+    <table id="town-table"></table>
+  </section>
+  <section class="card">
+    <h2>全臺留一年驗證（非 EMIC 標籤，三年平均）</h2>
+    <p class="note">PR-AUC 的隨機排序基準 ＝ 陽性率。</p>
+    <table id="metric-table"></table>
+  </section>
+  <section class="card">
+    <h2>點落面效能：geopandas vs DuckDB</h2>
+    <p class="note">8,625 個淹水災點複製 1×–1000× 對 7,975 村里，各 3 次取中位數。</p>
+    <table id="bench-table"></table>
+  </section>
+</div>
+<footer id="footer"></footer>
+<div id="tip" role="tooltip"></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const D = window.DASHBOARD_DATA;
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"];
+  const ZERO = "#f1f1f1";
+  const BREAKS = { hour: [0.5, 5, 10, 20, 30, 40, 60], cum: [10, 50, 100, 200, 300, 450, 600] };
+  const state = { ev: 0, t: 0, rain: "hour", label: "indep", right: "lgbm", focus: null, timer: null };
+  const byId = Object.fromEntries(D.villages.map(v => [v.id, v]));
+  const $ = id => document.getElementById(id);
+
+  // ---------- map
+  const svg = document.createElementNS(SVGNS, "svg");
+  svg.setAttribute("viewBox", `-4 -4 ${D.width + 8} ${D.height + 8}`);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "花蓮縣村里雨量地圖");
+  $("map").appendChild(svg);
+  const gV = document.createElementNS(SVGNS, "g"), gT = document.createElementNS(SVGNS, "g"),
+        gS = document.createElementNS(SVGNS, "g"), gP = document.createElementNS(SVGNS, "g");
+  [gV, gT, gS, gP].forEach(g => svg.appendChild(g));
+  const vEls = {};
+  for (const v of D.villages) {
+    const p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("d", v.path); p.setAttribute("class", "village"); p.dataset.id = v.id;
+    gV.appendChild(p); vEls[v.id] = p;
+  }
+  const tEls = {};
+  for (const t of D.towns) {
+    const p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("d", t.path); p.setAttribute("class", "town"); gT.appendChild(p); tEls[t.code] = p;
+  }
+  const sEls = {};
+  for (const s of D.stations) {
+    const r = 6;
+    const p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("d", `M${s.x} ${s.y - r}L${s.x + r * 0.87} ${s.y + r / 2}L${s.x - r * 0.87} ${s.y + r / 2}Z`);
+    p.setAttribute("stroke", "#ffffff"); p.setAttribute("stroke-width", "1"); p.setAttribute("vector-effect", "non-scaling-stroke");
+    gS.appendChild(p); sEls[s.id] = p;
+  }
+  for (const pt of D.flood_points) {
+    const c = document.createElementNS(SVGNS, "circle");
+    c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y); c.setAttribute("r", 7);
+    c.setAttribute("fill", pt.indep ? "#191919" : "#ffffff");
+    c.setAttribute("stroke", pt.indep ? "#ffffff" : "#191919");
+    c.setAttribute("stroke-width", "1.6"); c.setAttribute("vector-effect", "non-scaling-stroke");
+    c.dataset.indep = pt.indep ? "1" : "0"; c.style.pointerEvents = "none";
+    gP.appendChild(c);
+  }
+
+  const color = v => {
+    if (v == null) return "#e0e0e0";
+    const br = BREAKS[state.rain];
+    if (v < br[0]) return ZERO;
+    let i = 0; while (i < br.length - 1 && v >= br[i + 1]) i++;
+    return RAMP[i];
+  };
+  const ev = () => D.events[state.ev];
+  const rainAt = (id, t) => { const a = ev().rain[id]; return a ? a[t] : null; };
+  const cumAt = (id, t) => { const a = ev().rain[id]; if (!a) return null; let s = 0; for (let i = 0; i <= t; i++) s += a[i] || 0; return s; };
+  const isHit = id => { const v = byId[id]; return v && (state.label === "indep" ? v.flood_indep : v.flood_all); };
+  const positives = () => D.villages.filter(v => isHit(v.id)).length;
+
+  function paint() {
+    const t = state.t;
+    for (const v of D.villages) {
+      const val = state.rain === "hour" ? rainAt(v.id, t) : cumAt(v.id, t);
+      vEls[v.id].setAttribute("fill", color(val));
+    }
+    const avail = ev().station_avail;
+    for (const s of D.stations) {
+      const on = avail[s.id] && avail[s.id][t] === "1";
+      sEls[s.id].setAttribute("fill", on ? "#191919" : "#c2c2c2");
+    }
+    for (const c of gP.children) c.style.display = state.label === "indep" && c.dataset.indep === "0" ? "none" : "";
+    $("time-out").textContent = ev().times[t];
+    $("slider").value = t;
+  }
+
+  function legend() {
+    const br = BREAKS[state.rain];
+    const unit = state.rain === "hour" ? "mm/h" : "mm";
+    $("legend").innerHTML =
+      `<span class="key">${state.rain === "hour" ? "時雨量" : "事件累積雨量"}（${unit}）</span>` +
+      `<span><span class="ramp"><span style="background:${ZERO}"></span>${RAMP.map(c => `<span style="background:${c}"></span>`).join("")}</span>` +
+      `<span class="ramp-labels"><span>0</span>${br.map(b => `<span>${b}</span>`).join("")}</span></span>` +
+      `<span class="key"><svg width="16" height="12"><rect x="1" y="1" width="14" height="10" fill="none" stroke="#f47230" stroke-width="3"/></svg>沉默鄉鎮</span>` +
+      `<span class="key"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#191919" stroke="#fff" stroke-width="1.5"/></svg>非 EMIC 災點</span>` +
+      (state.label === "all" ? `<span class="key"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#fff" stroke="#191919" stroke-width="1.5"/></svg>EMIC 災點</span>` : "") +
+      `<span class="key"><svg width="14" height="12"><path d="M7 1L13 11L1 11Z" fill="#191919"/></svg>雨量站有資料 / <svg width="14" height="12"><path d="M7 1L13 11L1 11Z" fill="#c2c2c2"/></svg>沒有資料</span>`;
+  }
+
+  function renderList(el, ids, scores, fmt) {
+    el.innerHTML = "";
+    ids.forEach((id, i) => {
+      const v = byId[id];
+      const li = document.createElement("li");
+      li.dataset.id = id;
+      if (isHit(id)) li.classList.add("hit");
+      li.innerHTML = `<span class="rank">${i + 1}</span><span>${v ? v.town + " " + v.name : id}</span>` +
+        `<span class="score">${fmt(scores[id])}</span><span class="mark">${isHit(id) ? "✓" : ""}</span>`;
+      li.addEventListener("mouseenter", () => setFocus(id));
+      li.addEventListener("mouseleave", () => setFocus(null));
+      el.appendChild(li);
+    });
+    const hits = ids.filter(isHit).length, pos = positives();
+    return { hits, pos, recall: pos ? hits / pos : NaN };
+  }
+  const metricHtml = r => `${isNaN(r.recall) ? "—" : r.recall.toFixed(2)}<small>Recall@20（${r.hits}/${r.pos}）</small>`;
+
+  function lists() {
+    const e = ev();
+    const left = renderList($("left-list"), e.rule_top20, e.rule_scores, s => s == null ? "" : s.toFixed(3));
+    $("left-metric").innerHTML = metricHtml(left);
+    $("left-note").textContent = `${e.name}期間逐村計分，取本場前 20 名`;
+    let right;
+    if (state.right === "lgbm") {
+      const key = state.label === "indep" ? "lgbm_indep" : "lgbm_all";
+      const scores = Object.fromEntries(D.villages.map(v => [v.id, v[key]]));
+      right = renderList($("right-list"), D.annual_top20[key], scores, s => s == null ? "" : s.toFixed(3));
+      $("right-note").textContent = `以 ${state.label === "indep" ? "非 EMIC" : "全部"}災點訓練，2024 留一年樣本外分數`;
+    } else {
+      right = renderList($("right-list"), e.v2_top20, e.v2_scores, s => s == null ? "" : s.toFixed(3));
+      $("right-note").textContent = "沉默因子換成 NB 樣本外沉默機率";
+    }
+    $("right-metric").innerHTML = metricHtml(right);
+  }
+
+  function towns() {
+    const info = ev().towns;
+    for (const t of D.towns) tEls[t.code].classList.toggle("silent", !!(info[t.code] && info[t.code].is_silent));
+    const rows = D.towns.map(t => ({ ...t, ...(info[t.code] || {}) })).sort((a, b) => a.silence_p - b.silence_p);
+    $("town-table").innerHTML = "<thead><tr><th>鄉鎮</th><th>實際</th><th>預期</th><th>P</th></tr></thead><tbody>" +
+      rows.map(r => `<tr class="${r.is_silent ? "silent" : ""}"><td>${r.name}</td><td>${r.n_reports}</td><td>${r.expected.toFixed(1)}</td><td>${r.silence_p.toFixed(3)}</td></tr>`).join("") + "</tbody>";
+    const silent = rows.filter(r => r.is_silent).map(r => r.name);
+    $("map-title").textContent = `${ev().name}（${ev().name_en}）`;
+    $("map-note").textContent = `雨量窗 ${ev().times[0]} – ${ev().times[ev().times.length - 1]}（警報期間＋24 小時）。` +
+      (silent.length ? `沉默鄉鎮：${silent.join("、")}。` : "本場花蓮沒有沉默鄉鎮。");
+  }
+
+  function setFocus(id) {
+    if (state.focus && vEls[state.focus]) vEls[state.focus].classList.remove("focus");
+    document.querySelectorAll("ol.top li.focus").forEach(li => li.classList.remove("focus"));
+    state.focus = id;
+    if (id && vEls[id]) {
+      vEls[id].classList.add("focus"); gV.appendChild(vEls[id]);
+      document.querySelectorAll(`ol.top li[data-id="${id}"]`).forEach(li => li.classList.add("focus"));
+    }
+  }
+
+  // ---------- tooltip
+  const tip = $("tip");
+  const rankIn = (list, id) => { const i = list.indexOf(id); return i < 0 ? "—" : `第 ${i + 1} 名`; };
+  svg.addEventListener("mousemove", e => {
+    const id = e.target.dataset && e.target.dataset.id;
+    if (!id) { tip.style.display = "none"; setFocus(null); return; }
+    const v = byId[id];
+    setFocus(id);
+    const hr = rainAt(id, state.t), cum = cumAt(id, state.t);
+    const flood = v.flood_indep ? "有（非 EMIC）" : v.flood_all ? "有（僅 EMIC）" : "無";
+    const town = ev().towns[v.town_code];
+    tip.innerHTML = `<b>${v.town} ${v.name}</b>` +
+      `<div class="row"><span>${ev().times[state.t]} 時雨量</span><span>${hr == null ? "—" : hr.toFixed(1) + " mm"}</span></div>` +
+      `<div class="row"><span>事件累積</span><span>${cum == null ? "—" : cum.toFixed(0) + " mm"}</span></div>` +
+      `<div class="row"><span>規則公式（本場）</span><span>${rankIn(ev().rule_top20, id)}</span></div>` +
+      `<div class="row"><span>LightGBM（年度）</span><span>${rankIn(D.annual_top20[state.label === "indep" ? "lgbm_indep" : "lgbm_all"], id)}</span></div>` +
+      `<div class="row"><span>2024 年災點</span><span>${flood}</span></div>` +
+      (town ? `<div class="row"><span>鄉鎮通報 實際／預期</span><span>${town.n_reports}／${town.expected.toFixed(0)}</span></div>` : "");
+    tip.style.display = "block";
+    const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+    const y = Math.min(e.clientY + 14, window.innerHeight - tip.offsetHeight - 8);
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  });
+  svg.addEventListener("mouseleave", () => { tip.style.display = "none"; setFocus(null); });
+
+  // ---------- controls
+  function seg(el, key, after) {
+    el.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+      state[key] = key === "ev" ? Number(b.dataset.v) : b.dataset.v;
+      after();
+    });
+  }
+  $("event-seg").innerHTML = D.events.map((e, i) => `<button data-v="${i}" aria-pressed="${i === 0}">${e.name}</button>`).join("");
+  seg($("event-seg"), "ev", () => { stop(); state.t = 0; $("slider").max = ev().times.length - 1; all(); });
+  seg($("rain-seg"), "rain", () => { legend(); paint(); });
+  seg($("label-seg"), "label", () => { legend(); paint(); lists(); });
+  $("right-select").addEventListener("change", e => { state.right = e.target.value; lists(); });
+  $("slider").addEventListener("input", e => { state.t = Number(e.target.value); paint(); });
+  function stop() { if (state.timer) { clearInterval(state.timer); state.timer = null; $("play").textContent = "▶"; $("play").setAttribute("aria-label", "播放"); } }
+  $("play").addEventListener("click", () => {
+    if (state.timer) return stop();
+    if (state.t >= ev().times.length - 1) state.t = 0;
+    $("play").textContent = "❚❚"; $("play").setAttribute("aria-label", "暫停");
+    state.timer = setInterval(() => { if (state.t >= ev().times.length - 1) return stop(); state.t++; paint(); }, 160);
+  });
+
+  // ---------- static tables
+  const methods = ["規則公式（比賽版）", "只看雨量（年最大時雨量）", "silent_risk_v2（規則＋NB 沉默）", "LightGBM"];
+  const nat = D.national_summary.filter(r => r.label === "flooded_indep" && r.scope === "全臺");
+  $("metric-table").innerHTML = "<thead><tr><th>方法</th><th>PR-AUC</th><th>Recall@5%</th><th>Precision@50</th></tr></thead><tbody>" +
+    methods.map(m => nat.find(r => r.method === m)).filter(Boolean).map(r =>
+      `<tr><td>${r.method}</td><td>${r.pr_auc.toFixed(3)}</td><td>${r["recall@5%"].toFixed(3)}</td><td>${r["precision@50"].toFixed(3)}</td></tr>`).join("") +
+    `<tr><td>隨機排序</td><td>${nat[0].base_rate.toFixed(3)}</td><td>0.050</td><td>${nat[0].base_rate.toFixed(3)}</td></tr></tbody>`;
+  const sizes = [...new Set(D.benchmark.map(b => b.n_points))].sort((a, b) => a - b);
+  const get = (m, n) => D.benchmark.find(b => b.method === m && b.n_points === n);
+  $("bench-table").innerHTML = "<thead><tr><th>點數</th><th>geopandas 秒</th><th>DuckDB 秒</th><th>geopandas MB</th><th>DuckDB MB</th></tr></thead><tbody>" +
+    sizes.map(n => { const g = get("geopandas", n), d = get("duckdb", n);
+      return `<tr><td>${n.toLocaleString()}</td><td>${g.total_s.toFixed(2)}</td><td>${d.total_s.toFixed(2)}</td><td>${Math.round(g.peak_mb).toLocaleString()}</td><td>${Math.round(d.peak_mb).toLocaleString()}</td></tr>`; }).join("") + "</tbody>";
+  $("footer").textContent = `資料：CODiS 逐時雨量（IDW k=5）、消防署應變中心災情案件、國科會近 5 年淹水災點。產生時間 ${D.generated_at}。`;
+
+  function all() { legend(); paint(); lists(); towns(); }
+  $("slider").max = ev().times.length - 1;
+  all();
+})();
+</script>
+</body>
+</html>

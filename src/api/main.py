@@ -37,6 +37,12 @@ from src.api.reports import (
     router as reports_router,
 )
 from src.api.auth import router as auth_router
+from src.api.model_scores import (
+    ScoringMode,
+    apply_scoring_mode,
+    model_metadata,
+    sort_key,
+)
 from src.auth.middleware import access_token_middleware
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 PIPELINE_SCRIPT = PROJECT_ROOT / "scripts" / "run_pipeline.py"
@@ -237,11 +243,32 @@ def get_model_info():
 
     return metadata
 
+def with_scoring_mode(data, metadata, scoring_mode: ScoringMode):
+    try:
+        data = apply_scoring_mode(data, scoring_mode)
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                f"scoring_mode={scoring_mode.value} 需要 "
+                "sample_outputs/bigdata_model_scores.json，"
+                "請先執行 scripts/bigdata/export_dashboard.py。"
+            ),
+        )
+
+    metadata.update(model_metadata(scoring_mode))
+    return data, metadata
+
+
 @app.get("/silent-risk")
 def get_silent_risk(
     level: Optional[str] = Query(default=None, description="low, medium, high, critical"),
     town_name: Optional[str] = Query(default=None, description="例如：鳳林鎮、玉里鎮"),
     refresh: bool = Query(default=False, description="是否先抓取即時資料並重算沉默風險"),
+    scoring_mode: ScoringMode = Query(
+        default=ScoringMode.rule_based_mvp,
+        description="rule_based_mvp（預設）、lgbm_v1、silent_v2",
+    ),
 ):
     refresh_logs = None
 
@@ -255,6 +282,8 @@ def get_silent_risk(
 
     if town_name:
         data = [row for row in data if row.get("town_name") == town_name]
+
+    data, metadata = with_scoring_mode(data, metadata, scoring_mode)
 
     metadata["returned_count"] = len(data)
 
@@ -270,6 +299,10 @@ def get_silent_risk(
 def get_top_silent_risk(
     limit: int = Query(default=10, ge=1, le=50),
     refresh: bool = Query(default=False, description="是否先抓取即時資料並重算沉默風險"),
+    scoring_mode: ScoringMode = Query(
+        default=ScoringMode.rule_based_mvp,
+        description="rule_based_mvp（預設）、lgbm_v1、silent_v2",
+    ),
 ):
     refresh_logs = None
 
@@ -277,10 +310,11 @@ def get_top_silent_risk(
         refresh_logs = refresh_realtime_pipeline()
 
     data, metadata = load_silent_risk()
+    data, metadata = with_scoring_mode(data, metadata, scoring_mode)
 
     data = sorted(
         data,
-        key=lambda row: row.get("silent_risk_score", 0),
+        key=sort_key,
         reverse=True,
     )
 

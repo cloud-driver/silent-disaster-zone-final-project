@@ -209,6 +209,20 @@ API_OPERATIONS: dict[
                 ),
                 example="false",
             ),
+            input_item(
+                name="scoring_mode",
+                location="query",
+                required=False,
+                default="rule_based_mvp",
+                description=(
+                    "排序用的分數。rule_based_mvp＝比賽版即時規則公式（預設）；"
+                    "lgbm_v1＝期末版 LightGBM 年度淹水風險；"
+                    "silent_v2＝規則公式＋NB 沉默因子。"
+                    "後兩者是 2024 年離線分數，放在 ranking_score，"
+                    "meta 會附上模型版本與留一年驗證指標。"
+                ),
+                example="lgbm_v1",
+            ),
         ],
     },
     ("get", "/silent-risk/top"): {
@@ -238,6 +252,20 @@ API_OPERATIONS: dict[
                     "是否先執行 realtime pipeline 再讀取結果。"
                 ),
                 example="false",
+            ),
+            input_item(
+                name="scoring_mode",
+                location="query",
+                required=False,
+                default="rule_based_mvp",
+                description=(
+                    "排序用的分數。rule_based_mvp＝比賽版即時規則公式（預設）；"
+                    "lgbm_v1＝期末版 LightGBM 年度淹水風險；"
+                    "silent_v2＝規則公式＋NB 沉默因子。"
+                    "後兩者是 2024 年離線分數，放在 ranking_score，"
+                    "meta 會附上模型版本與留一年驗證指標。"
+                ),
+                example="lgbm_v1",
             ),
         ],
     },
