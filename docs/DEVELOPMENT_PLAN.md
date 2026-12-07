@@ -157,17 +157,18 @@ silent-disaster-zone-final-project/
 
 > **標籤決策（2026-12-07 確認）**：淹水災點 71% 來自 EMIC，與災情案件同一通報系統。驗證時**兩種標籤都報**——`flooded_all`（全部災點）與 `flooded_indep`（只用非 EMIC 災點）——並**以 `flooded_indep` 為主要結論**；`flooded_all` 當作對照，說明 EMIC 標籤會如何高估「有人通報地區」的表現。
 
-- [ ] **M6-1** ★ 驗證切分 `evaluation/cv.py`：**以年為 fold 的留一年交叉驗證**（2022／2023／2024 輪流當測試年），確保同一場颱風不會同時出現在訓練與測試。
-- [ ] **M6-2** ★ `evaluation/metrics.py`：Recall@K（K = 10、20、50，以及前 1%／5% 村里）、PR-AUC、基準陽性率。全臺與花蓮分開報，`flooded_all` 與 `flooded_indep` 兩種標籤也分開報。
-- [ ] **M6-3** ★ `models/flood_lgbm.py`：LightGBM 二元分類，處理類別不平衡（`scale_pos_weight` 或 focal），早停用訓練年內的時間切分。超參數小範圍搜尋就好，不要過擬合三年的資料。
-- [ ] **M6-4** ★ 比較組（同一套 fold、同一組指標，兩種標籤各跑一次；LightGBM 也分別用兩種標籤訓練）：
+- [x] **M6-1** ★ 驗證切分 `evaluation/cv.py`：**以年為 fold 的留一年交叉驗證**（2022／2023／2024 輪流當測試年），確保同一場颱風不會同時出現在訓練與測試。
+- [x] **M6-2** ★ `evaluation/metrics.py`：Recall@K（K = 10、20、50，以及前 1%／5% 村里）、PR-AUC、基準陽性率。全臺與花蓮分開報，`flooded_all` 與 `flooded_indep` 兩種標籤也分開報。
+- [x] **M6-3** ★ `models/flood_lgbm.py`：LightGBM 二元分類，處理類別不平衡（`scale_pos_weight` 或 focal），早停用訓練年內的時間切分。超參數小範圍搜尋就好，不要過擬合三年的資料。
+- [x] **M6-4** ★ 比較組（同一套 fold、同一組指標，兩種標籤各跑一次；LightGBM 也分別用兩種標籤訓練）：
   1. 比賽版規則公式（`silent_risk_score`）
   2. 只用雨量的基準（年最大時雨量排序）
   3. `silent_risk_v2`（規則公式 + NB 沉默因子）
   4. LightGBM
-- [ ] **M6-5** ★ 「沉默災區實際樣本」：村里當年有**非 EMIC** 災點（`flooded_indep`）、但所屬鄉鎮 NB 沉默機率 < 0.1。列出清單並看各方法把它們排在第幾名，這是本專題最核心的一張表。只用非 EMIC 災點，是因為 EMIC 災點本身就是「有人通報」的結果，用它定義沉默會循環論證。
-- [ ] **M6-6** 可解釋性：SHAP 或 LightGBM gain importance；和規則公式權重對照（例如模型認為觀測缺口比 0.5 重還是輕）。
-- [ ] **M6-7** 校準曲線（reliability diagram），判斷分數能不能解讀成機率。
+- [x] **M6-5** ★ 「沉默災區實際樣本」：村里當年有**非 EMIC** 災點（`flooded_indep`）、但所屬鄉鎮 NB 沉默機率 < 0.1。列出清單並看各方法把它們排在第幾名，這是本專題最核心的一張表。只用非 EMIC 災點，是因為 EMIC 災點本身就是「有人通報」的結果，用它定義沉默會循環論證。
+- [x] **M6-6** 可解釋性：SHAP 或 LightGBM gain importance；和規則公式權重對照（例如模型認為觀測缺口比 0.5 重還是輕）。
+- [x] **M6-7** 校準曲線（reliability diagram），判斷分數能不能解讀成機率。
+  - 完成，結果見 [`docs/flood_model.md`](flood_model.md)：非 EMIC 標籤下規則公式 PR-AUC 0.035（≈ 隨機 0.032），LightGBM 0.090；M6-5 另加「沉默鄉鎮內」的公平比較。
 
 ### M7 穩定度與空間分析 ⏱ 0.5 天
 

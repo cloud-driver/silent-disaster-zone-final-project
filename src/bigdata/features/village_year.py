@@ -47,6 +47,32 @@ STATIC_FEATURES = [
     "debris_residents_exposed",
 ]
 MODEL_FEATURES = RAIN_FEATURES + GAP_FEATURES + STATIC_FEATURES
+FEATURE_LABELS = {
+    "annual_rain_mm": "年雨量",
+    "max_1h_mm": "年最大時雨量",
+    "max_3h_mm": "年最大 3 小時雨量",
+    "max_24h_mm": "年最大 24 小時雨量",
+    "hours_ge40": "時雨量 ≥ 40 mm 時數",
+    "hours_ge50": "時雨量 ≥ 50 mm 時數",
+    "hours_24h_ge200": "24h 雨量 ≥ 200 mm 時數",
+    "typhoon_rain_mm": "颱風期間累積雨量",
+    "typhoon_max_1h_mm": "颱風期間最大時雨量",
+    "typhoon_max_24h_mm": "颱風期間最大 24h 雨量",
+    "n_typhoon_events_ge200": "24h ≥ 200 mm 的颱風場數",
+    "mean_nearest_km": "平均最近測站距離",
+    "max_nearest_km": "最大最近測站距離",
+    "share_hours_lt5_stations": "不足 5 站的小時比例",
+    "area_km2": "村里面積",
+    "population_total": "人口",
+    "population_density": "人口密度",
+    "elderly_ratio": "65 歲以上比例",
+    "flood_area_ratio": "淹水潛勢面積比",
+    "flood_weighted_ratio": "淹水潛勢加權比",
+    "flood_max_class": "淹水潛勢最高等級",
+    "debris_area_ratio": "土石流潛勢面積比",
+    "debris_count": "土石流潛勢溪流數",
+    "debris_residents_exposed": "土石流影響人數",
+}
 LEAKY_COLUMNS = ["town_reports_typhoon", "town_reports_water"]
 LABELS = ["flooded_all", "flooded_indep"]
 

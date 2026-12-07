@@ -5,6 +5,7 @@ duckdb
 pyarrow
 statsmodels
 lightgbm
+scikit-learn
 scipy
 libpysal
 esda

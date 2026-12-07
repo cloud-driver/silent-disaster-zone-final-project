@@ -1,0 +1,7 @@
+label,test_year,num_leaves,min_child_samples,best_iteration,valid_pr_auc
+flooded_indep,2022,15,80,17,0.16877224409182134
+flooded_indep,2023,7,80,25,0.20294560904215755
+flooded_indep,2024,31,20,1578,0.0722707306773501
+flooded_all,2022,7,80,99,0.4081101318655608
+flooded_all,2023,7,80,111,0.4155098412874266
+flooded_all,2024,15,80,22,0.12057764532266357
