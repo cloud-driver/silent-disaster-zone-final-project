@@ -1,4 +1,5 @@
 # 期末專題（巨量資料）額外相依套件；API 部署只需要 requirements.txt
+# macOS 上 LightGBM 需要 OpenMP：brew install libomp
 -r requirements.txt
 duckdb
 pyarrow
