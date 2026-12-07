@@ -32,7 +32,7 @@ def main() -> None:
     con = warehouse.connect()
     started = time.time()
     if "village_hour" in args.steps:
-        months = village_hour.study_months(config.STUDY_START, config.STUDY_END)
+        months = config.study_months()
         done = village_hour.build_village_hour(con, lake, months, overwrite=args.overwrite)
         print(f"[village_hour] 本次新算 {len(done)} 個月")
     if "township" in args.steps:

@@ -1,0 +1,638 @@
+{
+  "schema_version": "bigdata-1.0",
+  "run_id": "20261207T212928",
+  "data_mode": "full",
+  "pipeline_status": "completed",
+  "created_at": "2026-12-07T21:29:28+08:00",
+  "generated_at": "2026-12-07T21:29:32+08:00",
+  "git": {
+    "commit": "9a18c7396b0f1e70b8bee4b1cb15ff4451de2ad0",
+    "dirty": true
+  },
+  "paths": {
+    "raw": "data/raw",
+    "lake": "data/lake",
+    "output": "."
+  },
+  "parameters": {
+    "study_period": [
+      "2022-01-01",
+      "2024-12-31"
+    ],
+    "months": [
+      "2022-01",
+      "2022-02",
+      "2022-03",
+      "2022-04",
+      "2022-05",
+      "2022-06",
+      "2022-07",
+      "2022-08",
+      "2022-09",
+      "2022-10",
+      "2022-11",
+      "2022-12",
+      "2023-01",
+      "2023-02",
+      "2023-03",
+      "2023-04",
+      "2023-05",
+      "2023-06",
+      "2023-07",
+      "2023-08",
+      "2023-09",
+      "2023-10",
+      "2023-11",
+      "2023-12",
+      "2024-01",
+      "2024-02",
+      "2024-03",
+      "2024-04",
+      "2024-05",
+      "2024-06",
+      "2024-07",
+      "2024-08",
+      "2024-09",
+      "2024-10",
+      "2024-11",
+      "2024-12"
+    ],
+    "crs": "EPSG:3826",
+    "event_rain_tail_hours": 24,
+    "rain_thresholds_mm": {
+      "heavy_1h": 40,
+      "extreme_1h": 50,
+      "torrential_24h": 200
+    },
+    "idw": {
+      "k": 5,
+      "power": 2.0,
+      "radius_km": 30.0,
+      "max_candidates": 15
+    },
+    "rule_score": {
+      "gap_full_km": 10.0
+    },
+    "expected_reports": {
+      "main_spec": "NB1＋事件固定效果（主模型）",
+      "silent_threshold": 0.1,
+      "covariates": [
+        "log_rain",
+        "max_1h_10mm",
+        "flood_area_pct",
+        "debris_area_pct",
+        "log_population",
+        "elderly_ratio"
+      ]
+    },
+    "flood_model": {
+      "features": [
+        "annual_rain_mm",
+        "max_1h_mm",
+        "max_3h_mm",
+        "max_24h_mm",
+        "hours_ge40",
+        "hours_ge50",
+        "hours_24h_ge200",
+        "typhoon_rain_mm",
+        "typhoon_max_1h_mm",
+        "typhoon_max_24h_mm",
+        "n_typhoon_events_ge200",
+        "mean_nearest_km",
+        "max_nearest_km",
+        "share_hours_lt5_stations",
+        "area_km2",
+        "population_total",
+        "population_density",
+        "elderly_ratio",
+        "flood_area_ratio",
+        "flood_weighted_ratio",
+        "flood_max_class",
+        "debris_area_ratio",
+        "debris_count",
+        "debris_residents_exposed"
+      ],
+      "base_params": {
+        "objective": "binary",
+        "metric": "average_precision",
+        "learning_rate": 0.03,
+        "feature_fraction": 0.8,
+        "bagging_fraction": 0.8,
+        "bagging_freq": 1,
+        "lambda_l2": 1.0,
+        "verbosity": -1,
+        "seed": 42,
+        "deterministic": true,
+        "num_threads": 8
+      },
+      "grid": {
+        "num_leaves": [
+          7,
+          15,
+          31
+        ],
+        "min_child_samples": [
+          20,
+          80
+        ]
+      },
+      "max_rounds": 2000,
+      "early_stop": 100
+    }
+  },
+  "data_versions": {
+    "rainfall_hourly": {
+      "files": 25807,
+      "bytes": 588528698,
+      "sha256": "69cdc3bfe27b5eec8f9249e3559dcaa40de64fca75b0d37ce045fa838532fad0"
+    },
+    "stations": {
+      "files": 1,
+      "bytes": 154402,
+      "sha256": "77e411fdaddc7f64bc19cd136aae05f103094c4b04238b673a7355e36818bb6d"
+    },
+    "typhoon_events": {
+      "files": 1,
+      "bytes": 1875,
+      "sha256": "f5c463b1e01a225d81ec62d380142faef5dde78d461a3699b959fc0929c06d46"
+    },
+    "disaster_cases": {
+      "files": 3,
+      "bytes": 5069998,
+      "sha256": "76e4cc21659c07c1b04292021c53dac3aa8b73d0c9e20743d45e85f6336f5b39"
+    },
+    "flood_points": {
+      "files": 1,
+      "bytes": 369727,
+      "sha256": "eef00186e18b93ee798ed00c1a30064f110f462f897f9147348afbdc1eb24cc6"
+    },
+    "population": {
+      "files": 1,
+      "bytes": 4404546,
+      "sha256": "87bf468d6de30f42631adc8cf22e455491126ed3a8419d35723cf4816403bf95"
+    },
+    "village_boundary": {
+      "files": 5,
+      "bytes": 34607077,
+      "sha256": "d1e890aae54b7c78b95677d33c630989bce120e6f62e399f8ea27db6db244e13"
+    },
+    "flood_potential": {
+      "files": 8,
+      "bytes": 45622234,
+      "sha256": "94c9a02829b1e5dcff72a7417ca0c6ca5fa6e138ee643dcc4f5df6e946249c55"
+    },
+    "debris_flow": {
+      "files": 12,
+      "bytes": 6744880,
+      "sha256": "7afab0c78569ae9ced7f19087cd4ce93c389f2617ffe4f29d44cb4643e247aec"
+    }
+  },
+  "steps": {
+    "fetch_rainfall": {
+      "status": "not_selected"
+    },
+    "fetch_typhoons": {
+      "status": "not_selected"
+    },
+    "disasters": {
+      "status": "not_selected"
+    },
+    "lake": {
+      "status": "not_selected"
+    },
+    "quality": {
+      "status": "ok",
+      "seconds": 0.9,
+      "command": "python scripts/bigdata/report_quality.py",
+      "finished_at": "2026-12-07T21:29:29+08:00"
+    },
+    "spatial": {
+      "status": "not_selected"
+    },
+    "features": {
+      "status": "not_selected"
+    },
+    "expected_reports": {
+      "status": "not_selected"
+    },
+    "flood_models": {
+      "status": "not_selected"
+    },
+    "stability": {
+      "status": "not_selected"
+    },
+    "dashboard": {
+      "status": "ok",
+      "seconds": 1.5,
+      "command": "python scripts/bigdata/export_dashboard.py",
+      "finished_at": "2026-12-07T21:29:31+08:00"
+    }
+  },
+  "lake": {
+    "debris_area": 1884,
+    "disaster_cases": 57677,
+    "disaster_cases_town": 57677,
+    "events": 15,
+    "flood_points": 8838,
+    "flood_points_village": 8646,
+    "flood_potential": 1739,
+    "idw_candidates": 115919,
+    "rainfall_hourly": 18825162,
+    "stations": 1268,
+    "township_event": 4784,
+    "township_event_scored": 4778,
+    "townships": 368,
+    "village_event": 103637,
+    "village_event_score": 100985,
+    "village_flood_year": 3840,
+    "village_hour": 209691640,
+    "village_points": 7975,
+    "village_rain_hourly": 209691640,
+    "village_static": 7975,
+    "village_year": 23305,
+    "village_year_scored": 23305,
+    "village_year_v2": 23305,
+    "villages": 7975
+  },
+  "metrics": {
+    "m5_expected_reports": [
+      {
+        "model": "Poisson＋事件固定效果",
+        "aic": 67515.0082,
+        "alpha": null,
+        "silent_pairs": 1215
+      },
+      {
+        "model": "NB2，無事件固定效果（計畫原始設定）",
+        "aic": 19607.344,
+        "alpha": 4.9016,
+        "silent_pairs": 0
+      },
+      {
+        "model": "NB2＋事件固定效果",
+        "aic": 17548.0676,
+        "alpha": 2.389,
+        "silent_pairs": 1
+      },
+      {
+        "model": "NB1＋事件固定效果（主模型）",
+        "aic": 17524.247,
+        "alpha": 35.5306,
+        "silent_pairs": 89
+      },
+      {
+        "model": "NB1＋事件固定效果，log(戶數) offset",
+        "aic": 18213.4223,
+        "alpha": 28.2932,
+        "silent_pairs": 136
+      }
+    ],
+    "m6_flood_models": [
+      {
+        "label": "flooded_indep",
+        "scope": "全臺",
+        "method": "規則公式（比賽版）",
+        "pr_auc": 0.0351,
+        "recall@5%": 0.0471,
+        "recall@20": 0.003,
+        "base_rate": 0.0324
+      },
+      {
+        "label": "flooded_indep",
+        "scope": "全臺",
+        "method": "只看雨量（年最大時雨量）",
+        "pr_auc": 0.047,
+        "recall@5%": 0.1012,
+        "recall@20": 0.0084,
+        "base_rate": 0.0324
+      },
+      {
+        "label": "flooded_indep",
+        "scope": "全臺",
+        "method": "silent_risk_v2（規則＋NB 沉默）",
+        "pr_auc": 0.044,
+        "recall@5%": 0.0745,
+        "recall@20": 0.0052,
+        "base_rate": 0.0324
+      },
+      {
+        "label": "flooded_indep",
+        "scope": "全臺",
+        "method": "LightGBM",
+        "pr_auc": 0.0904,
+        "recall@5%": 0.1972,
+        "recall@20": 0.0166,
+        "base_rate": 0.0324
+      },
+      {
+        "label": "flooded_indep",
+        "scope": "花蓮縣",
+        "method": "規則公式（比賽版）",
+        "pr_auc": 0.0531,
+        "recall@5%": 0.0303,
+        "recall@20": 0.0779,
+        "base_rate": 0.0449
+      },
+      {
+        "label": "flooded_indep",
+        "scope": "花蓮縣",
+        "method": "只看雨量（年最大時雨量）",
+        "pr_auc": 0.0824,
+        "recall@5%": 0.0859,
+        "recall@20": 0.1638,
+        "base_rate": 0.0449
+      },
+      {
+        "label": "flooded_indep",
+        "scope": "花蓮縣",
+        "method": "silent_risk_v2（規則＋NB 沉默）",
+        "pr_auc": 0.0752,
+        "recall@5%": 0.0859,
+        "recall@20": 0.0859,
+        "base_rate": 0.0449
+      },
+      {
+        "label": "flooded_indep",
+        "scope": "花蓮縣",
+        "method": "LightGBM",
+        "pr_auc": 0.1338,
+        "recall@5%": 0.0606,
+        "recall@20": 0.1768,
+        "base_rate": 0.0449
+      },
+      {
+        "label": "flooded_all",
+        "scope": "全臺",
+        "method": "規則公式（比賽版）",
+        "pr_auc": 0.1121,
+        "recall@5%": 0.0591,
+        "recall@20": 0.0027,
+        "base_rate": 0.0979
+      },
+      {
+        "label": "flooded_all",
+        "scope": "全臺",
+        "method": "只看雨量（年最大時雨量）",
+        "pr_auc": 0.1521,
+        "recall@5%": 0.0924,
+        "recall@20": 0.0052,
+        "base_rate": 0.0979
+      },
+      {
+        "label": "flooded_all",
+        "scope": "全臺",
+        "method": "silent_risk_v2（規則＋NB 沉默）",
+        "pr_auc": 0.1138,
+        "recall@5%": 0.0721,
+        "recall@20": 0.0079,
+        "base_rate": 0.0979
+      },
+      {
+        "label": "flooded_all",
+        "scope": "全臺",
+        "method": "LightGBM",
+        "pr_auc": 0.2184,
+        "recall@5%": 0.177,
+        "recall@20": 0.0144,
+        "base_rate": 0.0979
+      },
+      {
+        "label": "flooded_all",
+        "scope": "花蓮縣",
+        "method": "規則公式（比賽版）",
+        "pr_auc": 0.098,
+        "recall@5%": 0.0133,
+        "recall@20": 0.0625,
+        "base_rate": 0.1049
+      },
+      {
+        "label": "flooded_all",
+        "scope": "花蓮縣",
+        "method": "只看雨量（年最大時雨量）",
+        "pr_auc": 0.1444,
+        "recall@5%": 0.0425,
+        "recall@20": 0.1184,
+        "base_rate": 0.1049
+      },
+      {
+        "label": "flooded_all",
+        "scope": "花蓮縣",
+        "method": "silent_risk_v2（規則＋NB 沉默）",
+        "pr_auc": 0.1704,
+        "recall@5%": 0.1219,
+        "recall@20": 0.1219,
+        "base_rate": 0.1049
+      },
+      {
+        "label": "flooded_all",
+        "scope": "花蓮縣",
+        "method": "LightGBM",
+        "pr_auc": 0.1718,
+        "recall@5%": 0.0743,
+        "recall@20": 0.1543,
+        "base_rate": 0.1049
+      }
+    ],
+    "m7_weight_perturbation_median": {
+      "dirichlet": {
+        "tau_national_2024": 0.9309,
+        "tau_hualien_krathon": 0.9051,
+        "top20_overlap_national": 0.9,
+        "top20_overlap_hualien": 0.9,
+        "pr_auc_indep_mean": 0.0353
+      },
+      "uniform": {
+        "tau_national_2024": 0.958,
+        "tau_hualien_krathon": 0.9373,
+        "top20_overlap_national": 0.9,
+        "top20_overlap_hualien": 0.95,
+        "pr_auc_indep_mean": 0.0352
+      }
+    },
+    "m7_moran": [
+      {
+        "level": "村里",
+        "period": "2022",
+        "variable": "非 EMIC 災點標籤",
+        "I": 0.0561,
+        "p_sim": 0.001
+      },
+      {
+        "level": "村里",
+        "period": "2022",
+        "variable": "LightGBM 殘差",
+        "I": 0.0496,
+        "p_sim": 0.001
+      },
+      {
+        "level": "村里",
+        "period": "2022",
+        "variable": "規則公式分數",
+        "I": 0.9582,
+        "p_sim": 0.001
+      },
+      {
+        "level": "村里",
+        "period": "2023",
+        "variable": "非 EMIC 災點標籤",
+        "I": 0.0928,
+        "p_sim": 0.001
+      },
+      {
+        "level": "村里",
+        "period": "2023",
+        "variable": "LightGBM 殘差",
+        "I": 0.0858,
+        "p_sim": 0.001
+      },
+      {
+        "level": "村里",
+        "period": "2023",
+        "variable": "規則公式分數",
+        "I": 0.9089,
+        "p_sim": 0.001
+      },
+      {
+        "level": "村里",
+        "period": "2024",
+        "variable": "非 EMIC 災點標籤",
+        "I": 0.2089,
+        "p_sim": 0.001
+      },
+      {
+        "level": "村里",
+        "period": "2024",
+        "variable": "LightGBM 殘差",
+        "I": 0.1113,
+        "p_sim": 0.001
+      },
+      {
+        "level": "村里",
+        "period": "2024",
+        "variable": "規則公式分數",
+        "I": 0.8788,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "杜蘇芮颱風",
+        "variable": "NB 沉默程度 1 − P",
+        "I": 0.5775,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "杜蘇芮颱風",
+        "variable": "NB 標準化殘差 z",
+        "I": 0.5782,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "卡努颱風",
+        "variable": "NB 沉默程度 1 − P",
+        "I": 0.7144,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "卡努颱風",
+        "variable": "NB 標準化殘差 z",
+        "I": 0.5163,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "海葵颱風",
+        "variable": "NB 沉默程度 1 − P",
+        "I": 0.6277,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "海葵颱風",
+        "variable": "NB 標準化殘差 z",
+        "I": 0.241,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "小犬颱風",
+        "variable": "NB 沉默程度 1 − P",
+        "I": 0.8015,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "小犬颱風",
+        "variable": "NB 標準化殘差 z",
+        "I": 0.5834,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "凱米颱風",
+        "variable": "NB 沉默程度 1 − P",
+        "I": 0.3654,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "凱米颱風",
+        "variable": "NB 標準化殘差 z",
+        "I": 0.2613,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "山陀兒颱風",
+        "variable": "NB 沉默程度 1 − P",
+        "I": 0.6862,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "山陀兒颱風",
+        "variable": "NB 標準化殘差 z",
+        "I": 0.6508,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "康芮颱風",
+        "variable": "NB 沉默程度 1 − P",
+        "I": 0.5799,
+        "p_sim": 0.001
+      },
+      {
+        "level": "鄉鎮",
+        "period": "康芮颱風",
+        "variable": "NB 標準化殘差 z",
+        "I": 0.371,
+        "p_sim": 0.001
+      },
+      {
+        "level": "村里",
+        "period": "2022",
+        "variable": "LightGBM＋空間落後 殘差",
+        "I": 0.0601,
+        "p_sim": 0.001
+      },
+      {
+        "level": "村里",
+        "period": "2023",
+        "variable": "LightGBM＋空間落後 殘差",
+        "I": 0.0865,
+        "p_sim": 0.001
+      },
+      {
+        "level": "村里",
+        "period": "2024",
+        "variable": "LightGBM＋空間落後 殘差",
+        "I": 0.0943,
+        "p_sim": 0.001
+      }
+    ]
+  },
+  "total_seconds": 3.6
+}

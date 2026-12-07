@@ -27,9 +27,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.bigdata import config, warehouse  # noqa: E402
 
-DOC_PATH = config.PROJECT_ROOT / "docs" / "data_quality.md"
-FIG_DIR = config.PROJECT_ROOT / "reports" / "figures"
-TABLE_DIR = config.PROJECT_ROOT / "reports" / "tables"
+DOC_PATH = config.DOCS_DIR / "data_quality.md"
+FIG_DIR = config.FIGURES_DIR
+TABLE_DIR = config.TABLES_DIR
 
 SERIES = "#257de0"  # 參考色盤第 1 色（單一系列）
 TEXT = "#191919"
@@ -80,6 +80,8 @@ def main() -> None:
     inventory = []
     for name, pattern, _ in warehouse.LAKE_VIEWS:
         folder = config.LAKE_DIR / pattern.split("/")[0]
+        if not folder.exists():  # 後面階段的表（M3 之後）還沒建，就不列
+            continue
         inventory.append(
             {
                 "表": name,
@@ -268,6 +270,7 @@ def main() -> None:
         f"> 自動產生：`scripts/bigdata/report_quality.py`，{date.today():%Y-%m-%d}。勿手動修改。\n"
         "> 資料來源與下載方式見 [data_sources.md](data_sources.md)。\n"
     )
+    DOC_PATH.parent.mkdir(parents=True, exist_ok=True)
     DOC_PATH.write_text(header + "\n" + "\n\n".join(sections) + "\n", encoding="utf-8")
     print(f"→ {DOC_PATH}\n→ {fig_path}")
 

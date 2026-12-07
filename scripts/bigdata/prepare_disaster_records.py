@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.bigdata import config  # noqa: E402
 from src.bigdata.ingest import disaster_records as records  # noqa: E402
 
-INTERIM_DIR = config.DATA_DIR / "interim" / "bigdata"
+INTERIM_DIR = config.INTERIM_DIR
 
 
 def main() -> None:

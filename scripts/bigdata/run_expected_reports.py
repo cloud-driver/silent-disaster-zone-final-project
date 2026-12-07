@@ -19,8 +19,8 @@ from src.bigdata import config, plotting, warehouse  # noqa: E402
 from src.bigdata.features import rule_score  # noqa: E402
 from src.bigdata.models import expected_reports as er  # noqa: E402
 
-TABLES = config.PROJECT_ROOT / "reports" / "tables"
-FIGURES = config.PROJECT_ROOT / "reports" / "figures"
+TABLES = config.TABLES_DIR
+FIGURES = config.FIGURES_DIR
 MAP_EVENTS = [("TY202418", "山陀兒颱風（2024/9/29–10/4）"), ("TY202421", "康芮颱風（2024/10/29–11/1）")]
 
 
@@ -105,6 +105,8 @@ def build_silent_risk_v2(con, scored: pd.DataFrame) -> None:
 
 
 def main() -> None:
+    for folder in (TABLES, FIGURES):
+        folder.mkdir(parents=True, exist_ok=True)
     warnings.simplefilter("ignore")
     plotting.use_style()
     con = warehouse.connect()

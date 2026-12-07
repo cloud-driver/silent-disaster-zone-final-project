@@ -100,6 +100,11 @@ def fit(data: pd.DataFrame, spec: Spec = MAIN):
         model = smf.negativebinomial(spec.formula, data=data, loglike_method=spec.method, **kwargs)
         start = np.append(poisson.params.to_numpy(), 1.0)
         result = model.fit(start_params=start, method="newton", maxiter=300, disp=False)
+        if not result.mle_retvals.get("converged", False):
+            # 某事件完全沒有通報時，該事件的固定效果趨向 -∞，Newton 的步長判準不會宣告收斂
+            # （小型 fixture 的梅花颱風就是如此）。改用 BFGS 從 Newton 的結果接著找；
+            # 全量資料 Newton 已收斂，不會走到這裡。
+            result = model.fit(start_params=result.params.to_numpy(), method="bfgs", maxiter=2000, disp=False)
     if not result.mle_retvals.get("converged", False):
         raise RuntimeError(f"{spec.name} 沒有收斂")
     return result

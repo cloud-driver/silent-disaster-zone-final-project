@@ -20,8 +20,8 @@ from src.bigdata.evaluation import metrics  # noqa: E402
 from src.bigdata.features import village_year as vy  # noqa: E402
 from src.bigdata.models import flood_lgbm  # noqa: E402
 
-TABLES = config.PROJECT_ROOT / "reports" / "tables"
-FIGURES = config.PROJECT_ROOT / "reports" / "figures"
+TABLES = config.TABLES_DIR
+FIGURES = config.FIGURES_DIR
 LABEL_NAMES = {"flooded_indep": "非 EMIC 災點（主標籤）", "flooded_all": "全部災點"}
 METHODS = {
     "規則公式（比賽版）": "score_rule",
@@ -183,6 +183,8 @@ def plot_calibration(frame: pd.DataFrame, path: Path) -> pd.DataFrame:
 
 
 def main() -> None:
+    for folder in (TABLES, FIGURES):
+        folder.mkdir(parents=True, exist_ok=True)
     warnings.simplefilter("ignore")
     plotting.use_style()
     con = warehouse.connect()

@@ -127,7 +127,7 @@ def build_rainfall_lake(
     與下載時的月份資料夾 (月初, 下月初] 一致。
     """
     lake_dir.mkdir(parents=True, exist_ok=True)
-    source_glob = (source_dir / "*" / "*.csv").as_posix()
+    source_glob = (source_dir / "*" / "*.csv*").as_posix()  # 也讀 fixture 的 .csv.gz
     con.execute(
         f"""
         COPY ({cleaned_rainfall_sql(source_glob)})

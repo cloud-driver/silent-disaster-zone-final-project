@@ -17,6 +17,24 @@ def _lake(lake_dir: Path, name: str) -> str:
     return (lake_dir / name / f"{name}.parquet").as_posix()
 
 
+def point_in_village_sql(points: str, villages: str, point_key: str) -> str:
+    """點落面：每個點最多對到一個村里。
+
+    只用 ST_Contains 的話，剛好落在兩村共同邊界（或頂點）上的點兩邊都不算「包含」，會被丟掉。
+    這裡改用 ST_Intersects（含邊界），再挑一個：優先嚴格落在內部的村里，其次 village_id 最小者，
+    結果可重現。points 需有 geom 欄；落在所有村里外的點 village_id 為 NULL。
+    """
+    return f"""
+            SELECT p.* EXCLUDE (geom), v.village_id, v.town_code
+            FROM {points} p
+            LEFT JOIN {villages} v ON ST_Intersects(v.geometry, p.geom)
+            QUALIFY ROW_NUMBER() OVER (
+                PARTITION BY p.{point_key}
+                ORDER BY ST_Contains(v.geometry, p.geom) DESC NULLS LAST, v.village_id NULLS LAST
+            ) = 1
+    """
+
+
 def assign_cases_to_towns(con: duckdb.DuckDBPyConnection, lake_dir: Path) -> dict:
     out = lake_dir / "disaster_cases_town"
     out.mkdir(parents=True, exist_ok=True)
@@ -53,10 +71,8 @@ def assign_flood_points_to_villages(con: duckdb.DuckDBPyConnection, lake_dir: Pa
                 FROM flood_points
                 WHERE NOT starts_with(coord_status, 'invalid')
             )
-            SELECT p.* EXCLUDE (geom), v.village_id, v.town_code
-            FROM pts p
-            LEFT JOIN villages v ON ST_Contains(v.geometry, p.geom)
-            ORDER BY p.source_fid
+            {point_in_village_sql("pts", "villages", "source_fid")}
+            ORDER BY source_fid
         ) TO '{_lake(lake_dir, "flood_points_village")}' (FORMAT parquet, COMPRESSION zstd)
         """
     ).fetchall()

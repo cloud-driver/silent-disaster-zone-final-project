@@ -1,0 +1,6 @@
+﻿event_id,event_name,event_name_en,event_type,start,end,window_source,max_intensity,min_pressure_hpa,warning_count,n_cases,n_hualien_cases,has_disaster_cases
+TY202211,軒嵐諾颱風,Hinnamnor,typhoon,2022-09-02 08:30:00,2022-09-04 20:30:00,cwa_sea_warning,s,915,21,489,2,True
+TY202212,梅花颱風,Muifa,typhoon,2022-09-11 08:30:00,2022-09-13 17:30:00,cwa_sea_warning,m,945,20,65,0,True
+TY202305,杜蘇芮颱風,Doksuri,typhoon,2023-07-24 20:30:00,2023-07-28 17:30:00,cwa_sea_warning,m,935,32,4327,118,True
+TY202418,山陀兒颱風,Krathon,typhoon,2024-09-29 08:30:00,2024-10-04 05:30:00,cwa_sea_warning,s,910,40,9475,67,True
+TY202421,康芮颱風,Kong-Rey,typhoon,2024-10-29 17:30:00,2024-11-01 14:30:00,cwa_sea_warning,s,915,24,11989,642,True

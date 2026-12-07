@@ -29,8 +29,8 @@ from src.bigdata import config  # noqa: E402
 BENCH_DIR = config.DATA_DIR / "benchmark"
 VILLAGES = config.LAKE_DIR / "villages" / "villages.parquet"
 POINTS_SOURCE = config.LAKE_DIR / "flood_points_village" / "flood_points_village.parquet"
-TABLE_PATH = PROJECT_ROOT / "reports" / "tables" / "m3_geojoin_benchmark.csv"
-FIG_PATH = PROJECT_ROOT / "reports" / "figures" / "m3_geojoin_benchmark.png"
+TABLE_PATH = config.TABLES_DIR / "m3_geojoin_benchmark.csv"
+FIG_PATH = config.FIGURES_DIR / "m3_geojoin_benchmark.png"
 
 METHODS = ["geopandas", "duckdb"]
 

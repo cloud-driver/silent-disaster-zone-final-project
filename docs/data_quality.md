@@ -15,6 +15,22 @@
 | villages | 7,975 | 27.91 |
 | flood_potential | 1,739 | 13.39 |
 | debris_area | 1,884 | 1.06 |
+| village_points | 7,975 | 0.20 |
+| village_static | 7,975 | 0.50 |
+| townships | 368 | 0.02 |
+| disaster_cases_town | 57,677 | 0.40 |
+| flood_points_village | 8,646 | 0.14 |
+| village_flood_year | 3,840 | 0.01 |
+| idw_candidates | 115,919 | 1.03 |
+| village_rain_hourly | 209,691,640 | 67.67 |
+| village_hour | 209,691,640 | 355.63 |
+| village_event | 103,637 | 1.23 |
+| township_event | 4,784 | 0.18 |
+| village_event_score | 100,985 | 5.51 |
+| village_year | 23,305 | 2.50 |
+| township_event_scored | 4,778 | 0.56 |
+| village_year_v2 | 23,305 | 0.30 |
+| village_year_scored | 23,305 | 1.30 |
 
 雨量原始 CSV 589 MB → Parquet（zstd） 10.5 MB。雨量大多是 0，欄位又依站、時排序，dictionary／RLE 編碼壓得很小。
 

@@ -23,8 +23,8 @@ from src.bigdata.evaluation import metrics, spatial_autocorr, stability  # noqa:
 from src.bigdata.features import village_year as vy  # noqa: E402
 from src.bigdata.models import flood_lgbm  # noqa: E402
 
-TABLES = config.PROJECT_ROOT / "reports" / "tables"
-FIGURES = config.PROJECT_ROOT / "reports" / "figures"
+TABLES = config.TABLES_DIR
+FIGURES = config.FIGURES_DIR
 SCHEMES = {"dirichlet": "Dirichlet（c = 50）", "uniform": "各權重 ±20% 均勻"}
 LAG_FEATURES = ["max_24h_mm", "typhoon_rain_mm", "hours_24h_ge200", "max_3h_mm", "typhoon_max_1h_mm",
                 "flood_area_ratio", "population_density", "mean_nearest_km"]
@@ -157,6 +157,8 @@ def plot_lisa(gdf, labels: pd.Series, path: Path, title: str) -> None:
 
 
 def main() -> None:
+    for folder in (TABLES, FIGURES):
+        folder.mkdir(parents=True, exist_ok=True)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--n-sims", type=int, default=1000)
     parser.add_argument("--plot-only", action="store_true", help="只用既有的模擬結果重畫 M7-1 的圖")

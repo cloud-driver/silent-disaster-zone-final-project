@@ -7,6 +7,8 @@
 Repository: https://github.com/cloud-driver/silent-disaster-zone-final-project
 
 > **巨量資料分析期末專題**：本 repo 延續比賽版 [silent-disaster-zone-api](https://github.com/cloud-driver/silent-disaster-zone-api)，改用 2022–2024 多年颱風雨量與災情資料驗證沉默災區。開發項目見 [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md)，提案見 [`docs/proposal/`](docs/proposal/)。
+>
+> 期末管線一鍵重跑：`.venv/bin/python scripts/bigdata/run_all.py`（沒有全量資料可用 `--fixture` 跑花蓮小樣本，約 20 秒），說明見 [`docs/pipeline.md`](docs/pipeline.md)；花蓮颱風重播儀表板見 [`docs/dashboard.md`](docs/dashboard.md)。
 
 ---
 

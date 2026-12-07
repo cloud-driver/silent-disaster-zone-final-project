@@ -190,11 +190,11 @@ silent-disaster-zone-final-project/
 
 ### M9 測試與可重現性 ⏱ 0.5 天（分散在各階段）
 
-- [ ] **M9-1** ★ `scripts/bigdata/run_all.py`：一鍵從 raw → lake → features → models → reports，每步可單獨跑、可跳過已完成的步驟。
-- [ ] **M9-2** 單元測試：IDW（已知座標手算對照）、Recall@K、CV 切分不洩漏（同年不跨 fold）、點落面邊界案例。
-- [ ] **M9-3** 小型 fixture 資料（1 個縣、1 個月），讓 CI 和老師可以不下載全量資料就跑完整流程。
-- [ ] **M9-4** 原有 `tests/` 必須持續通過（`pytest`）。
-- [ ] **M9-5** 每次產出記錄 run manifest（沿用 `src/runtime/run_manifest.py`）：資料版本、參數、指標。
+- [x] **M9-1** ★ `scripts/bigdata/run_all.py`：一鍵從 raw → lake → features → models → reports，每步可單獨跑、可跳過已完成的步驟。
+- [x] **M9-2** 單元測試：IDW（已知座標手算對照）、Recall@K、CV 切分不洩漏（同年不跨 fold）、點落面邊界案例。
+- [x] **M9-3** 小型 fixture 資料（1 個縣、1 個月），讓 CI 和老師可以不下載全量資料就跑完整流程。
+- [x] **M9-4** 原有 `tests/` 必須持續通過（`pytest`）。
+- [x] **M9-5** 每次產出記錄 run manifest（沿用 `src/runtime/run_manifest.py`）：資料版本、參數、指標。
 
 ### M10 報告與簡報 ⏱ 1 天
 

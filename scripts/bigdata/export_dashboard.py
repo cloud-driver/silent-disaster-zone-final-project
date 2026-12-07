@@ -27,9 +27,9 @@ YEAR = 2024
 EVENTS = ["TY202418", "TY202421"]
 SCALE = 100.0  # TWD97 公尺 → SVG 單位（100 m）
 SIMPLIFY_M = 40.0
-DASHBOARD_JS = config.PROJECT_ROOT / "dashboard" / "data.js"
-MODEL_SCORES_JSON = config.PROJECT_ROOT / "sample_outputs" / "bigdata_model_scores.json"
-TABLES = config.PROJECT_ROOT / "reports" / "tables"
+DASHBOARD_JS = config.DASHBOARD_DIR / "data.js"
+MODEL_SCORES_JSON = config.SAMPLE_OUTPUTS_DIR / "bigdata_model_scores.json"
+TABLES = config.TABLES_DIR
 MODEL_VERSION = {"lgbm_v1": "lgbm_v1-2026.12", "silent_v2": "silent_v2-2026.12"}
 
 
@@ -58,6 +58,8 @@ def rank_list(frame: pd.DataFrame, col: str, n: int = 20) -> list[str]:
 
 
 def main() -> None:
+    for folder in (TABLES, MODEL_SCORES_JSON.parent):
+        folder.mkdir(parents=True, exist_ok=True)
     con = warehouse.connect(read_only=True)
     villages = plotting.village_geoms(con, config.LAKE_DIR, county=COUNTY)
     towns = plotting.town_geoms(con, config.LAKE_DIR, county=COUNTY)
@@ -162,9 +164,13 @@ def main() -> None:
                      "y": proj.xy(r.x_twd97, r.y_twd97)[1]} for r in stations.itertuples()]
 
     summary = pd.read_csv(TABLES / "m6_results_summary.csv")
-    benchmark = pd.read_csv(TABLES / "m3_geojoin_benchmark.csv")
-    bench = (benchmark.groupby(["method", "n_points"], as_index=False)[["join_s", "total_s", "peak_mb"]].median()
-             .round(3).to_dict(orient="records"))
+    # M3-5 基準測試不在 run_all 管線內（要另跑 benchmarks/），沒有就留空表
+    bench_path = TABLES / "m3_geojoin_benchmark.csv"
+    bench = []
+    if bench_path.exists():
+        benchmark = pd.read_csv(bench_path)
+        bench = (benchmark.groupby(["method", "n_points"], as_index=False)[["join_s", "total_s", "peak_mb"]]
+                 .median().round(3).to_dict(orient="records"))
     lgbm_frame = scored.dropna(subset=["lgbm_flooded_indep"])
     data = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),

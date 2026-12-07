@@ -21,15 +21,6 @@ from src.bigdata.spatial import assign, idw, villages  # noqa: E402
 STEPS = ["villages", "assign", "idw", "views"]
 
 
-def study_months() -> list[tuple[int, int]]:
-    months = []
-    year, month = config.STUDY_START.year, config.STUDY_START.month
-    while (year, month) <= (config.STUDY_END.year, config.STUDY_END.month):
-        months.append((year, month))
-        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
-    return months
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("steps", nargs="*", choices=STEPS)
@@ -54,7 +45,7 @@ def main() -> None:
     if "idw" in args.steps:
         print(f"[idw] 候選測站 {idw.build_candidates(con, lake)}")
         results = idw.build_village_rain_hourly(
-            con, lake, study_months(), chunk_days=args.chunk_days, overwrite=args.overwrite
+            con, lake, config.study_months(), chunk_days=args.chunk_days, overwrite=args.overwrite
         )
         print(f"[idw] 本次新算 {len(results)} 個月（已存在者略過，--overwrite 可重算）")
 
