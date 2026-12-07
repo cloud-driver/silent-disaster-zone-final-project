@@ -75,6 +75,9 @@ def build_village_static(con: duckdb.DuckDBPyConnection, lake_dir: Path) -> int:
                 -- 淹水潛勢（24 小時 350 mm）與村里相交面積；class 越大淹水越深
                 SELECT v.village_id,
                        SUM(ST_Area(ST_Intersection(v.geometry, f.geometry))) / 1e6 AS flood_area_km2,
+                       -- 比賽版 flood_risk：面積 × (class / 5) 的加權比例
+                       SUM(ST_Area(ST_Intersection(v.geometry, f.geometry)) * LEAST(f.flood_class / 5.0, 1)) / 1e6
+                           AS flood_weighted_km2,
                        MAX(f.flood_class) AS flood_max_class
                 FROM villages v JOIN flood_potential f ON ST_Intersects(v.geometry, f.geometry)
                 GROUP BY 1
@@ -97,6 +100,7 @@ def build_village_static(con: duckdb.DuckDBPyConnection, lake_dir: Path) -> int:
                 COALESCE(flood.flood_area_km2, 0) AS flood_area_km2,
                 LEAST(COALESCE(flood.flood_area_km2, 0) / NULLIF(p.area_km2, 0), 1) AS flood_area_ratio,
                 COALESCE(flood.flood_max_class, 0) AS flood_max_class,
+                LEAST(COALESCE(flood.flood_weighted_km2, 0) / NULLIF(p.area_km2, 0), 1) AS flood_weighted_ratio,
                 COALESCE(debris.debris_area_km2, 0) AS debris_area_km2,
                 LEAST(COALESCE(debris.debris_area_km2, 0) / NULLIF(p.area_km2, 0), 1) AS debris_area_ratio,
                 COALESCE(debris.debris_count, 0) AS debris_count,

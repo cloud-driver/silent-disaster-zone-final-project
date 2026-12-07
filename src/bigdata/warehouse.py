@@ -33,6 +33,12 @@ LAKE_VIEWS = [
     ("village_flood_year", "village_flood_year/*.parquet", False),
     ("idw_candidates", "idw_candidates/*.parquet", False),
     ("village_rain_hourly", "village_rain_hourly/**/*.parquet", True),
+    # M4 特徵表
+    ("village_hour", "village_hour/**/*.parquet", True),
+    ("village_event", "village_event/*.parquet", False),
+    ("township_event", "township_event/*.parquet", False),
+    ("village_event_score", "village_event_score/*.parquet", False),
+    ("village_year", "village_year/*.parquet", False),
 ]
 
 
@@ -44,6 +50,7 @@ def _configure(con: duckdb.DuckDBPyConnection) -> None:
     con.execute(f"SET temp_directory = '{temp_dir.as_posix()}'")
     con.execute("SET memory_limit = '16GB'")
     con.execute("SET preserve_insertion_order = false")
+    con.execute("SET enable_progress_bar = false")
 
 
 def create_views(

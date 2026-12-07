@@ -126,20 +126,21 @@ silent-disaster-zone-final-project/
 
 ### M4 特徵表 ⏱ 1 天
 
-- [ ] **M4-1** ★ `village_hour`（村里 × 小時）：rain_mm、rolling 3h／6h／24h 累積、事件旗標 event_id。
-- [ ] **M4-2** ★ `township_event`（鄉鎮 × 事件）：
+- [x] **M4-1** ★ `village_hour`（村里 × 小時）：rain_mm、rolling 3h／6h／24h 累積、事件旗標 event_id。
+- [x] **M4-2** ★ `township_event`（鄉鎮 × 事件）：
   - 降雨：事件期間累積雨量（村里平均與最大值）、最大時雨量、≥ 50 mm/h 的時數。
   - 暴露與脆弱度：淹水潛勢面積比、土石流潛勢面積比、人口、65 歲以上比例、測站密度。
   - 應變數：該事件該鄉鎮的災情案件數 `n_reports`。
-- [ ] **M4-3** ★ `village_year`（村里 × 年）：
+- [x] **M4-3** ★ `village_year`（村里 × 年）：
   - 特徵：年度最大時雨量、最大 24h 累積、超過門檻的時數、颱風期間累積雨量、潛勢、人口、高齡比、`nearest_station_km`，以及所屬鄉鎮的年度通報數。
   - 標籤（兩種，見下方「標籤決策」）：
     - `flooded_all = 可用災點數 > 0`（全部來源）
     - `flooded_indep = 非 EMIC 可用災點數 > 0`（淹水感測、新聞、輿情、AI 辨識、水利署等）
   - 兩種標籤都只用 `coord_usable = True` 的點。
   - 規則公式分數：把比賽版 `apply_silent_risk_scoring` 套在同一組特徵上（缺的即時欄位以年度雨量特徵替代，對應方式寫進文件）。
-- [ ] **M4-4** 特徵字典 `docs/feature_dictionary.md`：欄位、單位、計算方式、來源表。
-- [ ] **M4-5** 洩漏檢查：`village_year` 的特徵只能用當年的資料；鄉鎮通報數不能直接當特徵預測同年災點（它是用來定義「沉默」的，要另外處理，見 M6-4）。
+- [x] **M4-4** 特徵字典 `docs/feature_dictionary.md`：欄位、單位、計算方式、來源表。
+- [x] **M4-5** 洩漏檢查：`village_year` 的特徵只能用當年的資料；鄉鎮通報數不能直接當特徵預測同年災點（它是用來定義「沉默」的，要另外處理，見 M6-4）。
+  - 完成：欄位與規則公式對應見 [`docs/feature_dictionary.md`](feature_dictionary.md)；重建用 `scripts/bigdata/build_features.py`。
 
 ### M5 預期通報模型（鄉鎮 × 事件，負二項迴歸）⏱ 1 天
 

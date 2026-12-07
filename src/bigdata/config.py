@@ -31,3 +31,11 @@ CRS_WGS84 = "EPSG:4326"  # 測站經緯度、網頁地圖
 
 # 下載優先順序：先花蓮與周邊，流程卡住時至少有 Demo 區域的資料。
 PRIORITY_COUNTIES = ["花蓮縣", "宜蘭縣", "臺東縣", "南投縣"]
+
+# 事件雨量窗：颱風警報期間再往後延 24 小時（警報解除後常仍有外圍環流降雨）
+EVENT_RAIN_TAIL_HOURS = 24
+
+# 年度強降雨門檻（中央氣象署：豪雨 = 24h ≥ 200 mm 或 3h ≥ 100 mm；大雨 = 1h ≥ 40 mm）
+HEAVY_RAIN_1H_MM = 40
+EXTREME_RAIN_1H_MM = 50
+TORRENTIAL_RAIN_24H_MM = 200
