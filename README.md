@@ -4,7 +4,9 @@
 >
 > 用於辨識「**高風險、低觀測、低通報**」的村里，協助防災人員主動確認可能被既有通報系統忽略的區域；同時提供 LINE 民眾回報、人工查證、已驗證事件快照、規則式指揮隊列與受限制的 AI 摘要。
 
-Repository: https://github.com/cloud-driver/silent-disaster-zone-api
+Repository: https://github.com/cloud-driver/silent-disaster-zone-final-project
+
+> **巨量資料分析期末專題**：本 repo 延續比賽版 [silent-disaster-zone-api](https://github.com/cloud-driver/silent-disaster-zone-api)，改用 2022–2024 多年颱風雨量與災情資料驗證沉默災區。開發項目見 [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md)，提案見 [`docs/proposal/`](docs/proposal/)。
 
 ---
 

@@ -46,3 +46,9 @@ models/*.pkl
 
 # Jupyter checkpoints
 .ipynb_checkpoints/
+
+# Big-data final project (data lake / warehouse)
+data/lake/
+*.parquet
+*.duckdb
+*.duckdb.wal
