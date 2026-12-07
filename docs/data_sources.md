@@ -20,7 +20,7 @@ unzip -n release_assets/raw_data_minimal.zip 'data/raw/village_boundary/*' 'data
 
 | 代號 | 資料 | 來源／網址 | 存放位置 | 規模 |
 |---|---|---|---|---|
-| R | 測站逐時雨量 2022–2024 | 氣象署 CODiS（`https://codis.cwa.gov.tw/api/station`，網頁 StationData 背後的 API） | `data/raw/rainfall/hourly/YYYY-MM/<站號>.csv` | 770 站、約 2.6 萬個站×月檔、約 1,900 萬列 |
+| R | 測站逐時雨量 2022–2024 | 氣象署 CODiS（`https://codis.cwa.gov.tw/api/station`，網頁 StationData 背後的 API） | `data/raw/rainfall/hourly/YYYY-MM/<站號>.csv` | 770 站、25,807 個站×月檔、18,825,162 列（605 MB） |
 | R | 測站清單 | CODiS `api/station_list` | `data/raw/rainfall/stations.csv`、`station_list.json` | 1,268 站（含已撤站） |
 | E | 災情案件 111–113 年 | 消防署，data.gov.tw [173934](https://data.gov.tw/dataset/173934)、[173935](https://data.gov.tw/dataset/173935)、[173936](https://data.gov.tw/dataset/173936) | `data/raw/disaster_cases/` | 57,677 筆（去重後） |
 | F | 近 5 年淹水災點 | 國科會，data.gov.tw [130016](https://data.gov.tw/dataset/130016) | `data/raw/flood_points/flood_points_5y.csv` | 8,838 點（2021–2025） |
@@ -42,7 +42,25 @@ data.gov.tw 的「雨量資料」（[9177](https://data.gov.tw/dataset/9177)，O
 - 只保留 `Precipitation.Accumulation`（mm）與品質旗標 `Accumulationf`；其他氣象欄位不落地（全欄位約 15 GB）。
 - 選站條件：設站期間與 2022–2024 重疊。局屬 35、農業 80、自動站 655（C0 503、C1 151、其他 1），共 770 站。
 - 下載順序：花蓮 → 宜蘭 → 臺東 → 南投 → 其他，中途中斷也能先做 Demo 區域。
-- 待 M2 處理：負值、特殊代碼（如 -9.8 微量、-99x 儀器異常）要在清理時轉換；`precip_flag` 的意義需對照 CODiS 說明。
+- 下載耗時 2 小時 16 分（3.2 件／秒，4 執行緒、請求間隔 0.15 秒），0 失敗。中途 Wi‑Fi 短暫斷線，靠重試接住。
+- 重建：`python3 scripts/bigdata/check_rainfall_completeness.py` 產生 `data/raw/rainfall/completeness.csv`（每站每月的列數、缺漏、負值代碼）。
+
+#### 完整性（2026-12-07 檢查）
+
+| 項目 | 數值 |
+|---|---|
+| 列數 / 應有 | 18,825,162 / 18,857,808（**99.83%**） |
+| 小時數不足的站×月 | 280（完全空白 26）。全部刪掉重抓一次，結果完全相同 → 是 CODiS 端本來就缺，不是下載問題 |
+| 其中設站或撤站當月 | 77（例如一批 C0E520、C0F930 等站 2024-01-08 撤站） |
+| 其他缺漏 | 203 個站×月、共 7,184 小時；集中在 2023-12、2024-10（山陀兒期間）、2024-05 |
+| 花蓮縣 58 站 | **100%** 完整 |
+| 空值 | 59,463 |
+| 負值代碼（2.11%） | `-9.8` ×55,410、`-999.1` ×48,675、`-999.5` ×66,841、`-999.6` ×226,240 |
+
+M2 清理規則（暫定，需對照 CODiS 說明確認）：
+- `-9.8`：微量雨（T，< 0.5 mm）→ 0.0 mm，另記 `is_trace = True`。
+- `-999.x`：儀器故障、資料累計於後、未觀測等 → NULL，原代碼保留在 `qc_code`。
+- 2024-10 有站在山陀兒期間缺資料，可能正是颱風造成的停電或斷訊。這也是一種「觀測缺口」，M3 計算 `n_stations_used` 時會反映出來。
 
 ### E 災情案件
 
