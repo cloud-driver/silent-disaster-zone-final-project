@@ -1,0 +1,12 @@
+# 期末專題（巨量資料）額外相依套件；API 部署只需要 requirements.txt
+-r requirements.txt
+duckdb
+pyarrow
+statsmodels
+lightgbm
+scipy
+libpysal
+esda
+matplotlib
+folium
+pytest

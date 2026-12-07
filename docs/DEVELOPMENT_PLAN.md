@@ -89,20 +89,20 @@ silent-disaster-zone-final-project/
 - [x] **M0-1** ★ repo 轉移：clone 比賽版、`origin` 改指向期末 repo、保留 `upstream` 指向比賽版。
 - [ ] **M0-2** ★ 加入相依套件：`duckdb`、`pyarrow`、`statsmodels`、`lightgbm`、`scipy`、`libpysal`、`esda`、`matplotlib`、`folium` 或 `pydeck`（分成 `requirements-bigdata.txt`，不影響 API 部署）。
 - [x] **M0-3** ★ `.gitignore` 加上 `data/lake/`、`*.parquet`、`*.duckdb`。
-- [ ] **M0-4** `src/bigdata/config.py`：資料根目錄、年份範圍、座標系（TWD97 = EPSG:3826、WGS84 = EPSG:4326）、事件清單路徑。
+- [x] **M0-4** `src/bigdata/config.py`：資料根目錄、年份範圍、座標系（TWD97 = EPSG:3826、WGS84 = EPSG:4326）、事件清單路徑。
 - [ ] **M0-5** 比賽版 NN 處理（P3）：`docs/model.md` 加註「偽標籤、已棄用」，`model_status` 改成 `deprecated_pseudo_label`，並補一則測試確認正式排序不使用 NN 分數。
 
 ### M1 資料取得 ⏱ 1.5 天
 
 - [ ] **M1-1** ★ 雨量：寫 `ingest/fetch_rainfall.py` 下載 2022–2024 全臺測站逐時雨量。要處理分批下載、斷點續傳、原始檔 SHA256 記錄。
   - 驗收：測站數、每站時數覆蓋率報表；缺值率 > 30% 的測站列入清單。
-- [ ] **M1-2** ★ 測站中繼資料：站號、經緯度、啟用／撤站日期（IDW 內插時只用當時有運作的測站）。
-- [ ] **M1-3** ★ 災情案件：下載 111–113 年三份 CSV，統一欄位名稱（三年欄位可能不同），對應到鄉鎮代碼。
+- [x] **M1-2** ★ 測站中繼資料：站號、經緯度、啟用／撤站日期（IDW 內插時只用當時有運作的測站）。
+- [x] **M1-3** ★ 災情案件：下載 111–113 年三份 CSV，統一欄位名稱（三年欄位可能不同），對應到鄉鎮代碼。
   - 驗收：事件清單（15 個颱風與地震）× 鄉鎮的案件數交叉表。
-- [ ] **M1-4** ★ 淹水災點：下載後檢查座標系（TWD97 → 轉 EPSG:3826 幾何），保留年份欄。
-- [ ] **M1-5** 颱風事件時間窗：整理 2022–2024 各颱風的警報起訖時間，存成 `data/raw/typhoon_tracks/events.csv`（event_id、name、start、end、type）。地震事件標記 `type=earthquake`，NB 模型只用颱風。
-- [ ] **M1-6** 全臺村里界與人口：比賽版只做花蓮，要擴到全臺（重用 `src/ingest/village_boundary.py`、`population.py`，拿掉花蓮篩選）。潛勢資料也要確認有全臺版本。
-- [ ] **M1-7** `docs/data_sources.md`：每份資料的網址、下載日期、授權、欄位說明、已知問題。
+- [x] **M1-4** ★ 淹水災點：下載後檢查座標系（TWD97 → 轉 EPSG:3826 幾何），保留年份欄。
+- [x] **M1-5** 颱風事件時間窗：整理 2022–2024 各颱風的警報起訖時間，存成 `data/raw/typhoon_tracks/events.csv`（event_id、name、start、end、type）。地震事件標記 `type=earthquake`，NB 模型只用颱風。
+- [x] **M1-6** 全臺村里界與人口：比賽版只做花蓮，要擴到全臺（重用 `src/ingest/village_boundary.py`、`population.py`，拿掉花蓮篩選）。潛勢資料也要確認有全臺版本。
+- [x] **M1-7** `docs/data_sources.md`：每份資料的網址、下載日期、授權、欄位說明、已知問題。
 
 ### M2 Parquet 資料湖 ⏱ 1 天
 
@@ -225,6 +225,7 @@ silent-disaster-zone-final-project/
 | 陽性樣本太少（村里 × 年淹水比例很低） | 指標不穩 | 報告用 Recall@K、PR-AUC 而非 accuracy；附 bootstrap 信賴區間 |
 | 只有 3 個年度 fold | 驗證變異大 | 每個 fold 結果都列出，不只報平均 |
 | 2 億列超出筆電記憶體 | M3、M4 卡住 | 一律用 DuckDB 逐月處理並寫回 Parquet，不載入 pandas；設定 `memory_limit` 與 `temp_directory` |
+| **（M1 發現）淹水災點 71% 來自 EMIC，與災情案件同一通報系統** | 「沉默災區」驗證有循環論證風險：沒人通報的地方本來就不會有 EMIC 災點 | M6 分開報兩種標籤：全部災點、只用非 EMIC 災點（淹水感測、新聞、輿情等）；M6-5 的沉默樣本以非 EMIC 標籤為主。見 `docs/data_sources.md` |
 | 模型沒有贏規則公式 | 結論 | 這本身就是有效結論：報告規則公式在哪些情況夠用、模型在哪些村里比較好 |
 
 ---
