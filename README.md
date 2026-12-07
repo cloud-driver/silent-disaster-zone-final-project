@@ -1,16 +1,54 @@
-# Silent Disaster Zone Detection API
+# 沉默災區偵測：多年颱風資料驗證
+
+> **巨量資料分析期末專題**。延續防災積木元件創新賽的 [silent-disaster-zone-api](https://github.com/cloud-driver/silent-disaster-zone-api)，用全臺 2022–2024 年的逐時雨量、災情案件與淹水災點，驗證「沉默災區」能不能量化，以及模型能不能比比賽版的規則公式更準。
+
+Repository: https://github.com/cloud-driver/silent-disaster-zone-final-project
+
+## 期末版：結果摘要
+
+| 問題 | 做法 | 結果 |
+|---|---|---|
+| 沉默能不能量化？ | 負二項模型（NB1＋事件固定效果）估計每個鄉鎮 × 颱風「應有」的通報數 | 4,784 組中有 89 組實際通報落在預測分布最低 10% 以下；山陀兒颱風時花蓮市預期 55 筆、實際 8 筆 |
+| 模型能不能比規則公式更準？ | 以非 EMIC 淹水災點為標籤，留一年交叉驗證 | PR-AUC：規則公式 0.035（隨機 0.032），LightGBM 0.090；前 5% 村里命中 19.7% 的淹水村里，規則公式 4.7% |
+| 為什麼需要巨量資料工具？ | Parquet 資料湖＋DuckDB spatial | 2.1 億列村里 × 小時雨量；860 萬點落面時 DuckDB 尖峰記憶體 573 MB，geopandas 4,519 MB |
+
+完整說明見書面報告 [`docs/final_report.md`](docs/final_report.md)。
+
+## 期末版：如何重現
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt -r requirements-bigdata.txt
+.venv/bin/python scripts/bigdata/run_all.py --fixture   # 花蓮小樣本（3.8 MB，已在 repo），約 20 秒跑完全流程
+.venv/bin/python scripts/bigdata/run_all.py --fetch     # 全量：下載原始資料後從頭重建
+.venv/bin/python -m pytest -q                           # 72 個測試
+```
+
+儀表板：先跑 `scripts/bigdata/export_dashboard.py`，再 `python3 -m http.server 8765 --directory dashboard`，開 <http://localhost:8765>。
+
+## 期末版：文件
+
+| 文件 | 內容 |
+|---|---|
+| [`docs/final_report.md`](docs/final_report.md) | 書面報告：方法、結果表、圖、限制 |
+| [`docs/demo_script.md`](docs/demo_script.md) | 報告用 Demo 腳本與備援方式 |
+| [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) | 開發項目（M0–M10）與時程 |
+| [`docs/data_sources.md`](docs/data_sources.md)、[`docs/data_quality.md`](docs/data_quality.md) | 資料來源、清理與品質 |
+| [`docs/spatial.md`](docs/spatial.md)、[`docs/feature_dictionary.md`](docs/feature_dictionary.md) | 點落面、IDW、效能比較、特徵定義 |
+| [`docs/expected_reports.md`](docs/expected_reports.md) | 負二項期望通報量與沉默分數 |
+| [`docs/flood_model.md`](docs/flood_model.md) | LightGBM 與規則公式比較 |
+| [`docs/stability_spatial.md`](docs/stability_spatial.md) | 權重擾動、Moran's I、空間落後特徵 |
+| [`docs/dashboard.md`](docs/dashboard.md)、[`docs/pipeline.md`](docs/pipeline.md) | 儀表板、API `scoring_mode`、一鍵管線與 run manifest |
+
+---
+
+# 比賽版：Silent Disaster Zone Detection API
+
+以下是比賽版 API 的說明，期末版沒有改變它的行為；只在 `/silent-risk` 加了可選的 `scoring_mode`（預設仍為規則公式）。
 
 > **防災積木元件創新賽｜沉默災區偵測、LINE 民眾回報與已驗證事件整合 API**
 >
 > 用於辨識「**高風險、低觀測、低通報**」的村里，協助防災人員主動確認可能被既有通報系統忽略的區域；同時提供 LINE 民眾回報、人工查證、已驗證事件快照、規則式指揮隊列與受限制的 AI 摘要。
-
-Repository: https://github.com/cloud-driver/silent-disaster-zone-final-project
-
-> **巨量資料分析期末專題**：本 repo 延續比賽版 [silent-disaster-zone-api](https://github.com/cloud-driver/silent-disaster-zone-api)，改用 2022–2024 多年颱風雨量與災情資料驗證沉默災區。開發項目見 [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md)，提案見 [`docs/proposal/`](docs/proposal/)。
->
-> 期末管線一鍵重跑：`.venv/bin/python scripts/bigdata/run_all.py`（沒有全量資料可用 `--fixture` 跑花蓮小樣本，約 20 秒），說明見 [`docs/pipeline.md`](docs/pipeline.md)；花蓮颱風重播儀表板見 [`docs/dashboard.md`](docs/dashboard.md)。
-
----
 
 ## 目錄
 

@@ -344,6 +344,21 @@
   $("footer").textContent = `資料：CODiS 逐時雨量（IDW k=5）、消防署應變中心災情案件、國科會近 5 年淹水災點。產生時間 ${D.generated_at}。`;
 
   function all() { legend(); paint(); lists(); towns(); }
+
+  // 網址可指定畫面（Demo、截圖用）：#ev=0&t=40&rain=cum&label=all&right=v2
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const pick = (key, allowed) => (allowed.includes(hash.get(key)) ? hash.get(key) : null);
+  const press = (el, value) => el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === String(value) ? "true" : "false"));
+  const evIndex = Number(hash.get("ev"));
+  if (Number.isInteger(evIndex) && evIndex >= 0 && evIndex < D.events.length) state.ev = evIndex;
+  state.rain = pick("rain", ["hour", "cum"]) || state.rain;
+  state.label = pick("label", ["indep", "all"]) || state.label;
+  state.right = pick("right", ["lgbm", "v2"]) || state.right;
+  const hour = Number(hash.get("t"));
+  if (Number.isInteger(hour) && hour >= 0) state.t = Math.min(hour, ev().times.length - 1);
+  press($("event-seg"), state.ev); press($("rain-seg"), state.rain); press($("label-seg"), state.label);
+  $("right-select").value = state.right;
+
   $("slider").max = ev().times.length - 1;
   all();
 })();
