@@ -172,9 +172,10 @@ silent-disaster-zone-final-project/
 
 ### M7 穩定度與空間分析 ⏱ 0.5 天
 
-- [ ] **M7-1** ★ Monte Carlo 權重擾動 `evaluation/stability.py`：規則公式的權重（0.55／0.20／0.25、0.70／0.30、0.50）各自以 Dirichlet 或 ±20% 均勻擾動，跑 1,000 次，計算每次排名與原排名的 Kendall τ，畫分布圖；同時統計前 20 名村里的出現頻率。
-- [ ] **M7-2** ★ Moran's I `evaluation/spatial_autocorr.py`：對模型殘差與沉默分數算全域 Moran's I（Queen 鄰接權重），用 permutation（999 次）求 p 值；有時間的話加 LISA 熱點圖。
-- [ ] **M7-3** 若殘差有顯著空間群聚 → 加入鄰近村里雨量／災點的空間落後特徵再跑一次 M6，報告差異。
+- [x] **M7-1** ★ Monte Carlo 權重擾動 `evaluation/stability.py`：規則公式的權重（0.55／0.20／0.25、0.70／0.30、0.50）各自以 Dirichlet 或 ±20% 均勻擾動，跑 1,000 次，計算每次排名與原排名的 Kendall τ，畫分布圖；同時統計前 20 名村里的出現頻率。
+- [x] **M7-2** ★ Moran's I `evaluation/spatial_autocorr.py`：對模型殘差與沉默分數算全域 Moran's I（Queen 鄰接權重），用 permutation（999 次）求 p 值；有時間的話加 LISA 熱點圖。
+- [x] **M7-3** 若殘差有顯著空間群聚 → 加入鄰近村里雨量／災點的空間落後特徵再跑一次 M6，報告差異。
+  - 完成，結果見 [`docs/stability_spatial.md`](stability_spatial.md)：權重擾動下排名穩定（τ 中位數 0.93），但 PR-AUC 最高只到 0.040；空間落後特徵讓 LightGBM PR-AUC 從 0.090 升到 0.109。
 
 ### M8 儀表板與 API 整合 ⏱ 1 天
 
