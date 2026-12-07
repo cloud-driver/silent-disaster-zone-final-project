@@ -1,3 +1,13 @@
+"""【已棄用】訓練比賽版神經網路層（偽標籤模型），保留作為歷史紀錄。
+
+已知問題（期末專題 P3）：
+1. 訓練標籤來自 compute_rule_label() 的規則分數，不是真實災情，
+   R² 0.9995 只代表模型會模仿公式。
+2. compute_rule_label() 用的是舊公式（0.45／0.20／0.15／0.20、通報只看有無），
+   和正式公式 src/scoring/silent_risk.py 不同。
+請勿再用這個模型做排序；真實標籤的模型見 docs/DEVELOPMENT_PLAN.md 的 M5／M6。
+"""
+
 from pathlib import Path
 import json
 import joblib

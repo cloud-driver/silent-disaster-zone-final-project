@@ -86,9 +86,21 @@
       "maximum": 1
     },
     "silent_risk_nn_score": {
+      "description": "已棄用：比賽版偽標籤 NN 分數，僅供歷史對照，不影響 silent_risk_score 排序。",
+      "deprecated": true,
       "type": ["number", "null"],
       "minimum": 0,
       "maximum": 1
+    },
+    "scoring_mode": {
+      "description": "正式計分模式；目前只有規則式。",
+      "type": "string",
+      "enum": ["rule_based_mvp"]
+    },
+    "model_status": {
+      "description": "神經網路層狀態：not_applied（未附 NN）或 deprecated_pseudo_label（附有已棄用的 NN 分數，不影響排序）。",
+      "type": "string",
+      "enum": ["not_applied", "deprecated_pseudo_label"]
     },
     "silent_risk_score": {
       "type": "number",

@@ -1,5 +1,16 @@
 # Model Card: Silent Risk MLP
 
+> ## ⚠ 已棄用（DEPRECATED）
+>
+> 這個模型是比賽版的偽標籤模型，期末專題起不再使用：
+>
+> 1. **標籤不是真實災情**：訓練標籤是規則公式算出的分數，R² 0.9995 只代表它學會模仿公式，不能解讀成災情預測能力。
+> 2. **訓練公式和正式公式不同**：`scripts/train_silent_risk_nn.py` 的 `compute_rule_label()` 用舊權重（0.45／0.20／0.15／0.20、通報只看有無），正式版是 `src/scoring/silent_risk.py`。
+> 3. **處理方式**：`apply_silent_risk_nn.py` 已移出 API 即時更新流程；若仍執行，只會附加 `silent_risk_nn_score`，`silent_risk_score` 維持規則分數，`model_status = deprecated_pseudo_label`（`src/scoring/deprecated_nn.py`，測試 `tests/test_deprecated_nn.py`）。
+> 4. **取代方案**：以真實標籤訓練的負二項通報模型與 LightGBM，見 `docs/DEVELOPMENT_PLAN.md` 的 M5／M6。
+>
+> 以下為比賽版原始內容，保留作為歷史紀錄。
+
 ## Model Type
 
 This project uses a small `MLPRegressor` neural network as the scoring layer for silent disaster risk.

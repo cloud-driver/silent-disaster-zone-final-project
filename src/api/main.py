@@ -157,7 +157,7 @@ def refresh_realtime_pipeline():
         "normalize_realtime_sources.py",
         "build_verified_report_features.py",
         "compute_silent_risk_realtime.py",
-        "apply_silent_risk_nn.py",
+        # apply_silent_risk_nn.py 已棄用（偽標籤 NN），不再列入正式更新流程
     ]
 
     logs = []

@@ -90,7 +90,7 @@ silent-disaster-zone-final-project/
 - [x] **M0-2** ★ 加入相依套件：`duckdb`、`pyarrow`、`statsmodels`、`lightgbm`、`scipy`、`libpysal`、`esda`、`matplotlib`、`folium` 或 `pydeck`（分成 `requirements-bigdata.txt`，不影響 API 部署）。
 - [x] **M0-3** ★ `.gitignore` 加上 `data/lake/`、`*.parquet`、`*.duckdb`。
 - [x] **M0-4** `src/bigdata/config.py`：資料根目錄、年份範圍、座標系（TWD97 = EPSG:3826、WGS84 = EPSG:4326）、事件清單路徑。
-- [ ] **M0-5** 比賽版 NN 處理（P3）：`docs/model.md` 加註「偽標籤、已棄用」，`model_status` 改成 `deprecated_pseudo_label`，並補一則測試確認正式排序不使用 NN 分數。
+- [x] **M0-5** 比賽版 NN 處理（P3）：`docs/model.md` 加註「偽標籤、已棄用」，`model_status` 改成 `deprecated_pseudo_label`，並補一則測試確認正式排序不使用 NN 分數。
 
 ### M1 資料取得 ⏱ 1.5 天
 

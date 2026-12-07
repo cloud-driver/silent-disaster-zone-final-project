@@ -155,7 +155,7 @@ silent_risk_score
 silent_risk_rule_score
 silent_risk_level
 scoring_mode = rule_based_mvp
-model_status = not_applied 或實驗性狀態
+model_status = not_applied（未附 NN）或 deprecated_pseudo_label（附有已棄用的 NN 分數）
 ```
 
 核心計算概念：
@@ -292,7 +292,7 @@ pending
 | `source_status` | 即時資料來源抓取狀態 |
 | `has_source_issues` | 是否存在抓取失敗或略過的來源 |
 | `scoring_mode` | 正式計分模式 |
-| `model_status` | 神經網路層的應用狀態 |
+| `model_status` | 神經網路層狀態：`not_applied` 或 `deprecated_pseudo_label`（NN 已棄用，不影響排序） |
 
 ### 資料模式解讀
 
@@ -615,7 +615,6 @@ python scripts/fetch_realtime_sources.py
 python scripts/normalize_realtime_sources.py
 python scripts/build_verified_report_features.py
 python scripts/compute_silent_risk_realtime.py
-python scripts/apply_silent_risk_nn.py
 ```
 
 流程意義：
@@ -626,7 +625,7 @@ python scripts/apply_silent_risk_nn.py
 | `normalize_realtime_sources.py` | 依同一 `run_id` 正規化雨量、警戒與路況特徵 |
 | `build_verified_report_features.py` | 將已驗證通報空間對應至村里，產生 6h / 24h 通報特徵與事件 snapshot |
 | `compute_silent_risk_realtime.py` | 合併資料並使用共享規則式公式計算沉默風險 |
-| `apply_silent_risk_nn.py` | 套用實驗性 NN 層；不改變正式 rule-based 排序 |
+| ~~`apply_silent_risk_nn.py`~~ | **已棄用**，不再列入流程；只會附加 `silent_risk_nn_score` 供歷史對照，見下方「神經網路層（已棄用）」 |
 
 輸出位置：
 
@@ -804,17 +803,19 @@ python -m py_compile \
 
 ---
 
-## 神經網路實驗層
+## 神經網路層（已棄用）
 
-專案保留 `silent_risk_nn_score` 與相關訓練腳本，用於驗證 scoring layer 可替換架構。
+比賽版的 MLP 拿規則公式的分數當訓練標籤（pseudo-label），R² 0.9995 只代表它會模仿公式；
+訓練時用的公式也和正式公式不同。期末專題起正式棄用：
 
-但目前模型以 pseudo-label 為基礎，不是使用真實災害 ground truth，因此：
+- `apply_silent_risk_nn.py` 已移出即時更新流程（API `refresh=true` 不會再執行）。
+- `silent_risk_score` 與 `silent_risk_level` 一律由規則公式決定；`silent_risk_nn_score` 只供歷史對照。
+- 附有 NN 分數的輸出，`model_status` 為 `deprecated_pseudo_label`。
+- `sample_outputs/` 先前由舊版程式產生，`silent_risk_score` 誤用 NN 分數；已改回規則分數
+  （178 村里的 Kendall τ 0.994、前 20 名相同、等級無變動），並由 `tests/test_deprecated_nn.py` 把關。
+- 真實標籤的模型（負二項通報模型、LightGBM）見 [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) 的 M5／M6。
 
-- 不得宣稱模型可準確預測災害。
-- 不得以 NN 分數取代正式 rule-based 排序。
-- `silent_risk_nn_score` 應視為研究與架構驗證用途。
-
-未來可使用以下資料重訓：
+真實標籤的來源：
 
 - 歷史災情紀錄
 - 巡查結果與現地確認紀錄

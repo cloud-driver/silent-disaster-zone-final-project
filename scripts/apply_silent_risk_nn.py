@@ -1,5 +1,17 @@
+"""【已棄用】套用比賽版神經網路層（偽標籤模型）。
+
+這個 NN 拿規則公式的分數當訓練標籤，只會模仿公式，不能當成災情預測。
+期末專題起：
+- 不再列入 API 即時更新流程（src/api/main.py 的 refresh_realtime_pipeline）。
+- 只在 silent_risk_nn_score 附上 NN 分數供歷史對照；正式排序 silent_risk_score
+  與等級一律由規則公式決定，model_status = deprecated_pseudo_label。
+- 真實標籤的模型見 docs/DEVELOPMENT_PLAN.md 的 M5／M6。
+"""
+
 from pathlib import Path
 import json
+import sys
+import warnings
 import joblib
 import numpy as np
 import pandas as pd
@@ -7,6 +19,16 @@ import geopandas as gpd
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.scoring.deprecated_nn import NN_REASON, attach_deprecated_nn_score  # noqa: E402
+from src.scoring.silent_risk import assign_level  # noqa: E402
+
+warnings.warn(
+    "apply_silent_risk_nn.py 已棄用：NN 為偽標籤模型，只附加 silent_risk_nn_score 供歷史對照。",
+    DeprecationWarning,
+    stacklevel=1,
+)
 
 MODEL_PATH = PROJECT_ROOT / "models" / "silent_risk_mlp.joblib"
 
@@ -16,20 +38,10 @@ OUTPUT_LATEST_DIR = PROJECT_ROOT / "outputs" / "latest"
 OUTPUT_HISTORY_ROOT = PROJECT_ROOT / "outputs" / "history"
 
 
-def assign_level(score):
-    if score >= 0.75:
-        return "critical"
-    if score >= 0.55:
-        return "high"
-    if score >= 0.35:
-        return "medium"
-    return "low"
-
-
 def build_nn_reason(row):
     reasons = []
 
-    reasons.append("正式排序採規則式分數；神經網路分數僅供實驗比較")
+    reasons.append(NN_REASON)
 
     if row["static_risk_score"] >= 0.35:
         reasons.append("靜態災害風險偏高")
@@ -136,21 +148,8 @@ print("\n=== 3. 神經網路推論 ===")
 pred = model.predict(X)
 pred = np.clip(pred, 0, 1)
 
-# 規則式分數是目前正式排序依據。
-gdf["silent_risk_rule_score"] = (
-    gdf["silent_risk_score"]
-    .fillna(0)
-    .astype(float)
-)
-
-# NN 只作為實驗性比較，不覆蓋正式分數。
-gdf["silent_risk_nn_score"] = pred.astype(float)
-
-gdf["silent_risk_score"] = gdf["silent_risk_rule_score"]
-gdf["scoring_mode"] = "rule_based_mvp"
-gdf["model_status"] = "experimental_pseudo_label"
-
-gdf["silent_risk_level"] = gdf["silent_risk_score"].apply(assign_level)
+# 正式分數與等級維持規則式；NN 分數只附在 silent_risk_nn_score（已棄用）。
+gdf = attach_deprecated_nn_score(gdf, pred)
 gdf["silent_reason"] = gdf.apply(build_nn_reason, axis=1)
 
 print("silent_risk_rule_score 統計：")
@@ -247,6 +246,8 @@ json_columns = [
     "silent_risk_level",
     "silent_reason",
     "realtime_run_id",
+    "scoring_mode",
+    "model_status",
 ]
 
 json_df = (
